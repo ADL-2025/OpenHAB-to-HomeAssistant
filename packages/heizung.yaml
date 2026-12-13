@@ -1,0 +1,241 @@
+# Heizungs-Migration von openHAB (rules/Heating.rules + scripts/Heating*.script)
+#
+# ⚠️ ENTITY-IDS: Die HomeMatic-CCU-Integration vergibt die climate-Entity-IDs
+# selbst. Alle IDs unten (climate.heizung_<raum>) sind Platzhalter in einem
+# einheitlichen Schema – NACH der CCU-Einrichtung per Suche/Ersetzen auf die
+# echten IDs ändern. Zuordnung Raum ↔ Thermostat siehe docs/homematic-migration.md.
+#
+# Umsetzung der openHAB-Bausteine:
+#   - 20x "set/get heating temperatures" (Soll/Ist-Anzeige-String) → ENTFÄLLT:
+#     die climate-Entity zeigt Ist- und Solltemperatur direkt an.
+#   - scripts/HeatingAUTO (→ heizung_auto), HeatingAUTO_UG (→ heizung_auto_ug), HeatingBOOST, HeatingOFF,
+#     HeatingOFF_UG, HeatingReduced, HeatingReduced_UG → script heizung_*
+#   - "EG_Buero continue heating after 21h00" → automation heizung_buero_nacht
+#   - "HeatingAUTO at System started" → automation heizung_auto_beim_start
+#   - Fenster-auf-Reduktion (rules/Window.rules) → folgt im Schritt „Fenster".
+
+script:
+  # openHAB: HeatingAUTO
+  heizung_auto:
+    alias: "Heizung: Alles Auto"
+    mode: single
+    sequence:
+      - action: climate.set_hvac_mode
+        target:
+          entity_id:
+            - climate.heizung_dg_bad
+            - climate.heizung_dg_galerie
+            - climate.heizung_dg_nozimmer
+            - climate.heizung_dg_gz
+            - climate.heizung_dg_sozimmer
+            - climate.heizung_dg_swzimmer
+            - climate.heizung_eg_flur
+            - climate.heizung_eg_buero
+            - climate.heizung_eg_wc
+            - climate.heizung_eg_bad
+            - climate.heizung_eg_sz
+            - climate.heizung_eg_ez_o
+            - climate.heizung_eg_ez_s
+            - climate.heizung_eg_wz
+  # openHAB: HeatingBOOST (alle Thermostate, OG + UG)
+  heizung_boost:
+    alias: "Heizung: Alles Boost"
+    mode: single
+    sequence:
+      - action: climate.set_preset_mode
+        data:
+          preset_mode: boost
+        target:
+          entity_id:
+            - climate.heizung_dg_bad
+            - climate.heizung_dg_galerie
+            - climate.heizung_dg_nozimmer
+            - climate.heizung_dg_gz
+            - climate.heizung_dg_sozimmer
+            - climate.heizung_dg_swzimmer
+            - climate.heizung_eg_flur
+            - climate.heizung_eg_buero
+            - climate.heizung_eg_wc
+            - climate.heizung_eg_bad
+            - climate.heizung_eg_sz
+            - climate.heizung_eg_ez_o
+            - climate.heizung_eg_ez_s
+            - climate.heizung_eg_wz
+            - climate.heizung_ug_bad
+            - climate.heizung_ug_sz
+            - climate.heizung_ug_flur
+            - climate.heizung_ug_kueche
+            - climate.heizung_ug_wz_o
+            - climate.heizung_ug_wz_s
+  # openHAB: HeatingOFF (OG + EG, Frostschutz)
+  heizung_aus_og:
+    alias: "Heizung: OG/EG aus (4,5 °C)"
+    mode: single
+    sequence:
+      - action: climate.set_temperature
+        data:
+          temperature: 4.5
+          hvac_mode: heat
+        target:
+          entity_id:
+            - climate.heizung_dg_bad
+            - climate.heizung_dg_galerie
+            - climate.heizung_dg_nozimmer
+            - climate.heizung_dg_gz
+            - climate.heizung_dg_sozimmer
+            - climate.heizung_dg_swzimmer
+            - climate.heizung_eg_flur
+            - climate.heizung_eg_buero
+            - climate.heizung_eg_wc
+            - climate.heizung_eg_bad
+            - climate.heizung_eg_sz
+            - climate.heizung_eg_ez_o
+            - climate.heizung_eg_ez_s
+            - climate.heizung_eg_wz
+  # openHAB: HeatingOFF_UG (Frostschutz)
+  heizung_aus_ug:
+    alias: "Heizung: UG aus (4,5 °C)"
+    mode: single
+    sequence:
+      - action: climate.set_temperature
+        data:
+          temperature: 4.5
+          hvac_mode: heat
+        target:
+          entity_id:
+            - climate.heizung_ug_bad
+            - climate.heizung_ug_sz
+            - climate.heizung_ug_flur
+            - climate.heizung_ug_kueche
+            - climate.heizung_ug_wz_o
+            - climate.heizung_ug_wz_s
+  # openHAB: HeatingReduced (EG Flur abweichend 15,0 statt 17,0 – übernommen)
+  heizung_reduziert_og:
+    alias: "Heizung: OG/EG reduziert (17 °C, Flur 15 °C)"
+    mode: single
+    sequence:
+      - action: climate.set_temperature
+        data:
+          temperature: 17.0
+          hvac_mode: heat
+        target:
+          entity_id:
+            - climate.heizung_dg_bad
+            - climate.heizung_dg_galerie
+            - climate.heizung_dg_nozimmer
+            - climate.heizung_dg_gz
+            - climate.heizung_dg_sozimmer
+            - climate.heizung_dg_swzimmer
+            - climate.heizung_eg_flur
+            - climate.heizung_eg_buero
+            - climate.heizung_eg_wc
+            - climate.heizung_eg_bad
+            - climate.heizung_eg_sz
+            - climate.heizung_eg_ez_o
+            - climate.heizung_eg_ez_s
+            - climate.heizung_eg_wz
+      - action: climate.set_temperature
+        data:
+          temperature: 15.0
+          hvac_mode: heat
+        target:
+          entity_id: climate.heizung_eg_flur
+  # openHAB: HeatingReduced_UG
+  heizung_reduziert_ug:
+    alias: "Heizung: UG reduziert (17 °C)"
+    mode: single
+    sequence:
+      - action: climate.set_temperature
+        data:
+          temperature: 17.0
+          hvac_mode: heat
+        target:
+          entity_id:
+            - climate.heizung_ug_bad
+            - climate.heizung_ug_sz
+            - climate.heizung_ug_flur
+            - climate.heizung_ug_kueche
+            - climate.heizung_ug_wz_o
+            - climate.heizung_ug_wz_s
+
+  # openHAB: HeatingAUTO_UG
+  heizung_auto_ug:
+    alias: "Heizung: UG Auto"
+    mode: single
+    sequence:
+      - action: climate.set_hvac_mode
+        target:
+          entity_id:
+            - climate.heizung_ug_bad
+            - climate.heizung_ug_sz
+            - climate.heizung_ug_flur
+            - climate.heizung_ug_kueche
+            - climate.heizung_ug_wz_o
+            - climate.heizung_ug_wz_s
+
+automation:
+  # openHAB: rule "EG_Buero continue heating after 21h00 if light is on"
+  # (cron alle 5 Min, 21-23 h und 0-6 h)
+  - id: heizung_buero_nacht
+    alias: "Heizung: Büro nach 21 Uhr"
+    trigger:
+      - platform: time_pattern
+        minutes: /5
+    condition:
+      - condition: or
+        conditions:
+          - condition: time
+            after: '21:00'
+          - condition: time
+            before: '07:00'
+    action:
+      - choose:
+          - conditions:
+              - condition: state
+                entity_id: light.eg_buro_decke1
+                state: 'on'
+            sequence:
+              - choose:
+                  - conditions:
+                      - condition: or
+                        conditions:
+                          - condition: state
+                            entity_id: binary_sensor.eg_burofenster_links
+                            state: 'on'
+                          - condition: state
+                            entity_id: binary_sensor.eg_burofenster_rechts
+                            state: 'on'
+                    sequence:
+                      - action: climate.set_temperature
+                        data:
+                          temperature: 4.5
+                          hvac_mode: heat
+                        target:
+                          entity_id: climate.heizung_eg_buero
+                default:
+                  - action: climate.set_temperature
+                    data:
+                      temperature: 21.0
+                      hvac_mode: heat
+                    target:
+                      entity_id: climate.heizung_eg_buero
+        default:
+          - action: climate.set_hvac_mode
+            data:
+              hvac_mode: auto
+            target:
+              entity_id: climate.heizung_eg_buero
+
+  # openHAB: rule "HeatingAUTO at System Shut down/started for security"
+  - id: heizung_auto_beim_start
+    alias: "Heizung: Auto-Modus beim Start sicherstellen"
+    trigger:
+      - platform: homeassistant
+        event: start
+    action:
+      - action: script.turn_on
+        target:
+          entity_id: script.heizung_auto
+      - action: script.turn_on
+        target:
+          entity_id: script.heizung_auto_ug

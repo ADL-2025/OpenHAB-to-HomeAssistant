@@ -1,0 +1,189 @@
+# Beschattung-Migration von openHAB (rules/Shadow.rules + scripts/SunprotectionRoofWindow.script)
+#
+# Schalter: openHAB "SunProtection" -> input_boolean.sonnenenschutz
+# "temphigh" (Rule-lokale Variable) -> input_boolean.sonnenschutz_hitze
+#
+# ⚠️ DACHFENSTER: Das openHAB-Roof-Window (Window_DG_Galerie, KNX-GA 4/0/0
+# Up/Down) wird im Original mit 0/100 gefahren. Die GA-Sequenz ist massgeblich
+# und wird exakt übernommen: openHAB 0 = UP = HA open_cover,
+# openHAB 100 = DOWN = HA close_cover.
+# Die Kommentare im openHAB-Original ("first close the window" bei sendCommand(0))
+# widersprechen der openHAB-Rollladen-Konvention (0 = offen) - vermutlich ist
+# der Dachfenster-Aktor verdrahtet wie kommentiert. Da HA dieselben GA-Werte
+# sendet, ist das physikalische Verhalten identisch; einmalig im Betrieb prüfen
+# (README, Inbetriebnahme).
+
+input_boolean:
+  sonnenenschutz:
+    name: "Beschattung (Sonnenschutz)"
+    icon: mdi:window-shutter
+  sonnenschutz_hitze:
+    name: "Beschattung Hitzesicherung aktiv"
+
+script:
+  # openHAB: SunprotectionRoofWindow.script + Rumpf von Rule "switched to ON"
+  # (Guard: nur wenn Rollladen nicht schon zu ist; Sequenz wie im Original)
+  sonnenschutz_dachfenster:
+    alias: "Sonnenschutz: Dachfenster-Rollladen schließen"
+    mode: single
+    sequence:
+      - condition: state
+        entity_id: cover.rollladen_dachfenster
+        state: 'closed'
+        match: any
+        negate: true
+      # openHAB: Window_DG_Galerie 0  (GA UP)
+      - action: cover.open_cover
+        target:
+          entity_id: cover.dachfenster
+      - delay: '00:00:30'
+      # openHAB: Rollladen_DG_Galerie 100  (GA DOWN = zu)
+      - action: cover.close_cover
+        target:
+          entity_id: cover.rollladen_dachfenster
+      # openHAB: Window_DG_Galerie 100  (GA DOWN)
+      - action: cover.close_cover
+        target:
+          entity_id: cover.dachfenster
+
+automation:
+  # openHAB: rule "If SunProtection is ON" (alle 15 Min Dachfenster-GA 100 = DOWN)
+  - id: beschattung_dachfenster_periodisch
+    alias: "Beschattung: Dachfenster periodisch"
+    trigger:
+      - platform: time_pattern
+        minutes: /15
+    condition:
+      - condition: state
+        entity_id: input_boolean.sonnenenschutz
+        state: 'on'
+    action:
+      # openHAB: Window_DG_Galerie.sendCommand(100.0) -> GA DOWN
+      - action: cover.close_cover
+        target:
+          entity_id: cover.dachfenster
+
+  # openHAB: rule "If SunProtection is switched to ON"
+  # (Fenster-GA UP, 30 s, Rollladen zu, Fenster-GA DOWN)
+  - id: beschattung_dachfenster_aktivierung
+    alias: "Beschattung: Aktivierung Dachfenster-Rollladen"
+    trigger:
+      - platform: state
+        entity_id: input_boolean.sonnenenschutz
+        to: 'on'
+    action:
+      - action: script.turn_on
+        target:
+          entity_id: script.sonnenschutz_dachfenster
+
+  # openHAB: rule "If SunProtection is ON and sun elevation is high"
+  # (Elevation >= 30 ODER Azimuth >= 180, Sonne noch am Himmel)
+  - id: beschattung_dachfenster_sonne
+    alias: "Beschattung: Dachfenster bei hoher Sonne"
+    trigger:
+      - platform: numeric_state
+        entity_id: sun.sun
+        attribute: elevation
+        above: 30
+      - platform: numeric_state
+        entity_id: sun.sun
+        attribute: azimuth
+        above: 180
+    condition:
+      - condition: state
+        entity_id: input_boolean.sonnenenschutz
+        state: 'on'
+      - condition: state
+        entity_id: sun.sun
+        state: 'above_horizon'
+    action:
+      - action: script.turn_on
+        target:
+          entity_id: script.sonnenschutz_dachfenster
+
+  # openHAB: rule "If SunProtection is ON and sunset" (Rollladen wieder öffnen)
+  - id: beschattung_dachfenster_sonnenuntergang
+    alias: "Beschattung: Rollladen Dachfenster bei Sonnenuntergang"
+    trigger:
+      - platform: sun
+        event: sunset
+    condition:
+      - condition: state
+        entity_id: input_boolean.sonnenenschutz
+        state: 'on'
+    action:
+      # openHAB: Rollladen_DG_Galerie 0 -> GA UP = HA öffnen
+      - action: cover.open_cover
+        target:
+          entity_id: cover.rollladen_dachfenster
+
+  # openHAB: rule "rollershutterdown-if-hot-and-between-9h30-and-17h30"
+  # (Trigger: Raumtemperaturen WZ/EZ_O/EZ_S; irgendeine > 23 °C im Zeitfenster)
+  - id: beschattung_hitze
+    alias: "Beschattung: Hitzesicherung EG"
+    trigger:
+      - platform: numeric_state
+        entity_id: climate.heizung_eg_wz
+        attribute: current_temperature
+        above: 23.0
+      - platform: numeric_state
+        entity_id: climate.heizung_eg_ez_o
+        attribute: current_temperature
+        above: 23.0
+      - platform: numeric_state
+        entity_id: climate.heizung_eg_ez_s
+        attribute: current_temperature
+        above: 23.0
+    condition:
+      - condition: state
+        entity_id: input_boolean.sonnenenschutz
+        state: 'on'
+      - condition: state
+        entity_id: input_boolean.sonnenschutz_hitze
+        state: 'off'
+      - condition: time
+        after: '09:30:00'
+        before: '17:30:00'
+    action:
+      # openHAB 80 -> HA 20 (Skala gespiegelt)
+      - action: cover.set_cover_position
+        data:
+          position: 20
+        target:
+          entity_id:
+            - cover.rollladen_sz_fenster
+            - cover.rollladen_ez_sud
+            - cover.rollladen_ez_tur
+            - cover.rollladen_wz_tur
+            - cover.rollladen_wz_sud
+            - cover.rollladen_wz_west
+            - cover.rollladen_buro
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.sonnenschutz_hitze
+
+  # openHAB: createTimer(heiss_bis) - um 17:30 alles wieder öffnen
+  - id: beschattung_hitze_ende
+    alias: "Beschattung: Hitzesicherung Ende (17:30)"
+    trigger:
+      - platform: time
+        at: '17:30:00'
+    condition:
+      - condition: state
+        entity_id: input_boolean.sonnenschutz_hitze
+        state: 'on'
+    action:
+      # openHAB 0 -> HA öffnen
+      - action: cover.open_cover
+        target:
+          entity_id:
+            - cover.rollladen_sz_fenster
+            - cover.rollladen_ez_sud
+            - cover.rollladen_ez_tur
+            - cover.rollladen_wz_tur
+            - cover.rollladen_wz_sud
+            - cover.rollladen_wz_west
+            - cover.rollladen_buro
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.sonnenschutz_hitze

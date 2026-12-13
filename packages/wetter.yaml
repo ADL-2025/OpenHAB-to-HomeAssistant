@@ -1,0 +1,337 @@
+# Wetter-Migration von openHAB (rules/Weather.rules, rules/WeatherStation.rules,
+# items/Weather.items, things/Astronomy.things)
+#
+# Quellen in HA:
+#   - Lokale Wetterstation (Homematic HM-WDS100-C6-O-2): kommt mit der
+#     HomeMatic-CCU-Integration als Sensoren. Alle sensor.PLATZHALTER_wetterstation_*
+#     sind Platzhalter -> nach CCU-Einrichtung ersetzen.
+#   - OpenWeatherMap (Vorhersage): offizielle OWM-Integration im UI einrichten
+#     (API-Key! -> README, Key rotieren). Liefert weather.-Entity mit
+#     Kondition + Forecast; die 14 OWM-Items aus openHAB entfallen großteils.
+#   - Sonne/Mond: eingebaute "sun"- und "moon"-Integrationen (GEO:
+#     48.850337, 8.937062, Höhe 400 m aus things/Astronomy.things).
+#
+# Wetterstation-Sensoren der CCU (Platzhalter-Schema):
+#   sensor.PLATZHALTER_wetterstation_temperatur        (Temperature)
+#   sensor.PLATZHALTER_wetterstation_luftfeuchte       (Humidity)
+#   sensor.PLATZHALTER_wetterstation_regenmenge        (Rain Counter, kumulativ)
+#   binary_sensor.PLATZHALTER_wetterstation_regen      (Raining)
+#   sensor.PLATZHALTER_wetterstation_windgeschwindigkeit
+#   sensor.PLATZHALTER_wetterstation_windrichtung
+#   sensor.PLATZHALTER_wetterstation_windrichtung_schwankung
+#   sensor.PLATZHALTER_wetterstation_helligkeit        (Brightness, roh)
+#   sensor.PLATZHALTER_wetterstation_sonnenscheindauer
+#   binary_sensor.PLATZHALTER_wetterstation_lowbat
+
+input_number:
+  wetter_sonnenminuten_heute:
+    name: "Sonnenschein heute (Minuten)"
+    min: 0.0
+    max: 1440.0
+    step: 1.0
+    mode: box
+  wetter_temp_min_heute:
+    name: "Temperatur Minimum heute"
+    min: -60.0
+    max: 60.0
+    step: 0.1
+    mode: box
+  wetter_temp_max_heute:
+    name: "Temperatur Maximum heute"
+    min: -60.0
+    max: 60.0
+    step: 0.1
+    mode: box
+  wetter_temp_min_jahr:
+    name: "Temperatur Minimum Jahr"
+    min: -60.0
+    max: 60.0
+    step: 0.1
+    mode: box
+  wetter_temp_max_jahr:
+    name: "Temperatur Maximum Jahr"
+    min: -60.0
+    max: 60.0
+    step: 0.1
+    mode: box
+  wetter_temp_min_ever:
+    name: "Temperatur Minimum absolut"
+    min: -60.0
+    max: 60.0
+    step: 0.1
+    mode: box
+  wetter_temp_max_ever:
+    name: "Temperatur Maximum absolut"
+    min: -60.0
+    max: 60.0
+    step: 0.1
+    mode: box
+
+input_datetime:
+  wetter_temp_min_datum_jahr:
+    name: "Datum Temperatur Minimum Jahr"
+    has_date: true
+    has_time: true
+  wetter_temp_max_datum_jahr:
+    name: "Datum Temperatur Maximum Jahr"
+    has_date: true
+    has_time: true
+  wetter_temp_min_datum_ever:
+    name: "Datum Temperatur Minimum absolut"
+    has_date: true
+    has_time: true
+  wetter_temp_max_datum_ever:
+    name: "Datum Temperatur Maximum absolut"
+    has_date: true
+    has_time: true
+
+template:
+  # openHAB: rule "Compute Lux on Brightness changed" (lux = 10^(raw/52))
+  - sensor:
+      - name: "Helligkeit Lux"
+        unique_id: wetter_helligkeit_lux
+        unit_of_measurement: "lx"
+        device_class: illuminance
+        state: >
+          {{ 10 ** ((states('sensor.PLATZHALTER_wetterstation_helligkeit') | float(0)) / 52.0) }}
+  # openHAB: rule "Update sun rise and sun set time" (String "HH:MM ~ HH:MM")
+  - sensor:
+      - name: "Sonne Auf- und Untergang"
+        unique_id: sonne_auf_untergang
+        state: >
+          {% set rise = state_attr('sun.sun', 'next_rising') | as_datetime %}
+          {% set set_ = state_attr('sun.sun', 'next_setting') | as_datetime %}
+          {% if rise and set_ %}{{ (rise | as_local).strftime('%H:%M') }} ~ {{ (set_ | as_local).strftime('%H:%M') }}{% else %}unbekannt{% endif %}
+
+# openHAB: rule "Compute rain per hour" -> stündliche Menge aus kumulativem
+# Regen-Zähler; die utility_meter liefert den Verbrauch pro Kalenderstunde
+# (openHAB: rollierendes 1-h-Fenster – geringfügige Abweichung, dokumentiert
+# in docs/wetter-migration.md)
+utility_meter:
+  wetter_regen_pro_stunde:
+    name: "Regen pro Stunde"
+    source: sensor.PLATZHALTER_wetterstation_regenmenge
+    cycle: hourly
+  # openHAB: rules "Set WeatherRainPerYear at change" + "Reset yearly ..."
+  wetter_regen_pro_jahr:
+    name: "Regen pro Jahr"
+    source: sensor.PLATZHALTER_wetterstation_regenmenge
+    cycle: yearly
+
+rest_command:
+  # openHAB: rule "owm post weather data" (alle 5 Min an die OWM-Stations-API)
+  owm_post_measurement:
+    url: "https://api.openweathermap.org/data/3.0/measurements?appid={{ owm_api_key }}"
+    method: POST
+    headers:
+      Content-Type: application/json
+    payload: >-
+      {% set d = {'station_id': '5c2e8fd86c634e000131b1da', 'dt': (as_timestamp(now()) / 1) | int} %}
+      {% if has_value('sensor.PLATZHALTER_wetterstation_temperatur') %}
+        {% set d = dict(d, **{'temperature': states('sensor.PLATZHALTER_wetterstation_temperatur') | float}) %}
+      {% endif %}
+      {% if has_value('sensor.PLATZHALTER_wetterstation_windgeschwindigkeit') %}
+        {% set d = dict(d, **{'wind_speed': (states('sensor.PLATZHALTER_wetterstation_windgeschwindigkeit') | float) / 3.6}) %}
+      {% endif %}
+      {% if has_value('sensor.PLATZHALTER_wetterstation_windrichtung') %}
+        {% set d = dict(d, **{'wind_deg': states('sensor.PLATZHALTER_wetterstation_windrichtung') | float}) %}
+      {% endif %}
+      {% if has_value('sensor.PLATZHALTER_wetterstation_luftfeuchte') %}
+        {% set d = dict(d, **{'humidity': states('sensor.PLATZHALTER_wetterstation_luftfeuchte') | float}) %}
+      {% endif %}
+      {% if has_value('sensor.wetter_regen_pro_stunde') %}
+        {% set d = dict(d, **{'rain_1h': states('sensor.wetter_regen_pro_stunde') | float}) %}
+      {% endif %}
+      {{ [d] | to_json }}
+
+automation:
+  # openHAB: rule "Compute sunshine duration per day" (jede Minute, wenn hell)
+  - id: wetter_sonnenschein_zaehlen
+    alias: "Wetter: Sonnenschein Minuten zählen"
+    trigger:
+      - platform: time_pattern
+        minutes: /1
+    condition:
+      - condition: state
+        entity_id: binary_sensor.dunkel_hell
+        state: 'on'
+    action:
+      - action: input_number.increment
+        target:
+          entity_id: input_number.wetter_sonnenminuten_heute
+
+  # openHAB: rule "Reset sunshine duration per day at midnight"
+  - id: wetter_sonnenschein_reset
+    alias: "Wetter: Sonnenschein täglich zurücksetzen"
+    trigger:
+      - platform: time
+        at: '00:00:00'
+    action:
+      - action: input_number.set_value
+        data:
+          value: 0
+        target:
+          entity_id: input_number.wetter_sonnenminuten_heute
+
+  # openHAB: rules "Reset daily max and min temperature" + "Initialize ... at system start"
+  - id: wetter_temp_minmax_tag_reset
+    alias: "Wetter: Tages-Min/Max zurücksetzen"
+    trigger:
+      - platform: time
+        at: '00:00:00'
+      - platform: homeassistant
+        event: start
+    condition:
+      # beim Start nur initialisieren, wenn noch nichts gesetzt ist
+      - condition: or
+        conditions:
+          - condition: state
+            entity_id: input_number.wetter_temp_min_heute
+            state: 'unavailable'
+          - condition: numeric_state
+            entity_id: input_number.wetter_temp_min_heute
+            below: -59.9
+    action:
+      - action: input_number.set_value
+        data:
+          value: "{{ states('sensor.PLATZHALTER_wetterstation_temperatur') | float(0) }}"
+        target:
+          entity_id: input_number.wetter_temp_min_heute
+      - action: input_number.set_value
+        data:
+          value: "{{ states('sensor.PLATZHALTER_wetterstation_temperatur') | float(0) }}"
+        target:
+          entity_id: input_number.wetter_temp_max_heute
+
+  # openHAB: rule "Set daily max and min temperature at change"
+  - id: wetter_temp_minmax_tag_aktualisieren
+    alias: "Wetter: Tages-Min/Max aktualisieren"
+    trigger:
+      - platform: state
+        entity_id: sensor.PLATZHALTER_wetterstation_temperatur
+    action:
+      - action: input_number.set_value
+        data:
+          value: "{{ [states('input_number.wetter_temp_min_heute') | float(0), states('sensor.PLATZHALTER_wetterstation_temperatur') | float(0)] | min }}"
+        target:
+          entity_id: input_number.wetter_temp_min_heute
+      - action: input_number.set_value
+        data:
+          value: "{{ [states('input_number.wetter_temp_max_heute') | float(0), states('sensor.PLATZHALTER_wetterstation_temperatur') | float(0)] | max }}"
+        target:
+          entity_id: input_number.wetter_temp_max_heute
+
+  # openHAB: rules "Reset/Set yearly max and min temperature" (+ Datumsstempel)
+  - id: wetter_temp_minmax_jahr_reset
+    alias: "Wetter: Jahres-Min/Max zurücksetzen"
+    trigger:
+      - platform: time
+        at: '00:00:00'
+    condition:
+      - condition: template
+        value_template: "{{ now().month == 1 and now().day == 1 }}"
+    action:
+      - action: input_number.set_value
+        data:
+          value: "{{ states('sensor.PLATZHALTER_wetterstation_temperatur') | float(0) }}"
+        target:
+          entity_id:
+            - input_number.wetter_temp_min_jahr
+            - input_number.wetter_temp_max_jahr
+      - action: input_datetime.set_datetime
+        data:
+          datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+        target:
+          entity_id:
+            - input_datetime.wetter_temp_min_datum_jahr
+            - input_datetime.wetter_temp_max_datum_jahr
+
+  - id: wetter_temp_minmax_jahr_aktualisieren
+    alias: "Wetter: Jahres-Min/Max aktualisieren"
+    trigger:
+      - platform: state
+        entity_id: sensor.PLATZHALTER_wetterstation_temperatur
+    action:
+      - if:
+          - condition: numeric_state
+            entity_id: sensor.PLATZHALTER_wetterstation_temperatur
+            below: input_number.wetter_temp_min_jahr
+        then:
+          - action: input_number.set_value
+            data:
+              value: "{{ states('sensor.PLATZHALTER_wetterstation_temperatur') | float(0) }}"
+            target:
+              entity_id: input_number.wetter_temp_min_jahr
+          - action: input_datetime.set_datetime
+            data:
+              datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+            target:
+              entity_id: input_datetime.wetter_temp_min_datum_jahr
+      - if:
+          - condition: numeric_state
+            entity_id: sensor.PLATZHALTER_wetterstation_temperatur
+            above: input_number.wetter_temp_max_jahr
+        then:
+          - action: input_number.set_value
+            data:
+              value: "{{ states('sensor.PLATZHALTER_wetterstation_temperatur') | float(0) }}"
+            target:
+              entity_id: input_number.wetter_temp_max_jahr
+          - action: input_datetime.set_datetime
+            data:
+              datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+            target:
+              entity_id: input_datetime.wetter_temp_max_datum_jahr
+
+  # openHAB: rule "Set ever max and min temperature at change"
+  - id: wetter_temp_minmax_ever_aktualisieren
+    alias: "Wetter: absolute Min/Max aktualisieren"
+    trigger:
+      - platform: state
+        entity_id: input_number.wetter_temp_min_jahr
+      - platform: state
+        entity_id: input_number.wetter_temp_max_jahr
+    action:
+      - if:
+          - condition: numeric_state
+            entity_id: input_number.wetter_temp_min_jahr
+            below: input_number.wetter_temp_min_ever
+        then:
+          - action: input_number.set_value
+            data:
+              value: "{{ states('input_number.wetter_temp_min_jahr') | float(0) }}"
+            target:
+              entity_id: input_number.wetter_temp_min_ever
+          - action: input_datetime.set_datetime
+            data:
+              datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+            target:
+              entity_id: input_datetime.wetter_temp_min_datum_ever
+      - if:
+          - condition: numeric_state
+            entity_id: input_number.wetter_temp_max_jahr
+            above: input_number.wetter_temp_max_ever
+        then:
+          - action: input_number.set_value
+            data:
+              value: "{{ states('input_number.wetter_temp_max_jahr') | float(0) }}"
+            target:
+              entity_id: input_number.wetter_temp_max_ever
+          - action: input_datetime.set_datetime
+            data:
+              datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+            target:
+              entity_id: input_datetime.wetter_temp_max_datum_ever
+
+  # openHAB: rule "owm post weather data" (alle 5 Min Messdaten an OWM senden)
+  - id: wetter_owm_posten
+    alias: "Wetter: Messdaten an OpenWeatherMap senden"
+    trigger:
+      - platform: time_pattern
+        minutes: /5
+      - platform: homeassistant
+        event: start
+    action:
+      - action: rest_command.owm_post_measurement
+        data:
+          owm_api_key: !secret owm_api_key

@@ -12,7 +12,8 @@ Dokument, damit nachvollziehbar ist, was wie umgesetzt wurde.
 | Homematic | ✅ migriert | `docs/homematic-migration.md` (43 Geräte, Zuordnungstabelle) + `packages/homematic.yaml` (Helfer-Vorlage) |
 | Automations: Heizung | ✅ migriert | `packages/heizung.yaml` – 7 Scripts (Auto/Boost/Aus/Reduziert, OG/UG), 2 Automations (Büro-Nacht, Start); 20 Soll/Ist-Anzeige-Rules entfallen (climate-Entities); Fenster-auf-Reduktion folgt im Schritt Fenster |
 | Automations: Fenster | ✅ migriert | `packages/fenster.yaml` – 17 Automations (1:1 zu den 17 Rules): Kontakt offen → 4,5 °C manuell, zu → 17 °C + Auto. Schließt die Heizungslogik ab |
-| Automations: Rest | ⬜ offen | Wetter (19), SolarBatterie (16), Simulation (8), Beschattung (5), Shutter (3), Zisterne (2), Alarm (3), WeatherStation (2), House (24) |
+| Automations: Wetter | ✅ migriert | `packages/wetter.yaml` + `docs/wetter-migration.md` – 8 Automations, Min/Max-Helfer, Lux-Template, utility_meter (Regen h/J), OWM-Station-Upload via rest_command; Astro → sun/moon-Integrationen |
+| Automations: Rest | ⬜ offen | SolarBatterie (16), Simulation (8), Beschattung (5), Shutter (3), Zisterne (2), Alarm (3), House (24) |
 | Wetter (OpenWeatherMap) | ⬜ offen | offizielle HA-Integration, API-Key im UI eintragen (alten Key rotieren!) |
 | sonnen-Batterie | ⬜ offen | offizielle HA-Integration |
 | Astro/Sonne | ⬜ offen | HA-`sun`-Integration (+ `ephemeris` für Tageszeiten) |

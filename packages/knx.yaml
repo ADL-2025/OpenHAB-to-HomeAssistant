@@ -247,9 +247,6 @@ knx:
         - "1/4/5"
         - "1/4/0"
         - "0/0/3"
-    # openHAB: DarkBright  [ ga = "7/1/0" ]
-    - name: "Dunkel/Hell"
-      address: "7/1/0"
     # openHAB: Plug_EG_WZ1  [ ga = "<1/3/9+0/0/1+0/0/5+0/0/3" ]
     - name: "WZ Steckdosen Nord"
       address: "1/3/9"
@@ -414,6 +411,12 @@ knx:
 
   # ================= Fenster-/Türkontakte & Status =================
   binary_sensor:
+    # openHAB: DarkBright (openHAB-Typ "switch", nur Empfang, kein Schalten)
+    # Polarität: die Sonnenschein-Regel zaehlt bei ON -> ON = hell
+    - name: "Dunkel/Hell"
+      state_address: "7/1/0"
+      device_class: light
+
     # openHAB: Light_Aussen_TerrasseReturn  [ ga = "1/4/9" ]
     - name: "Terrasse Return"
       state_address: "1/4/9"

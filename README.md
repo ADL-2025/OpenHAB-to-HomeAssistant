@@ -1,0 +1,62 @@
+# openHAB 4.3 → Home Assistant Migration
+
+Arbeitsstand der Konvertierung. Quelle: `openhab-conf-gesamt.txt` (kompletter
+`conf`-Ordner). Jede migrierte Domain hat ein eigenes Paket und ein eigenes
+Dokument, damit nachvollziehbar ist, was wie umgesetzt wurde.
+
+## Stand
+
+| Domain | Status | Ergebnis |
+|---|---|---|
+| KNX | ✅ migriert | `packages/knx.yaml` – 46 Lichter, 17 Rollläden/Dachfenster, 30 Kontakte, 1 Sensor (Zisterne), Gruppenadressen unverändert |
+| Homematic | ✅ migriert | `docs/homematic-migration.md` (43 Geräte, Zuordnungstabelle) + `packages/homematic.yaml` (Helfer-Vorlage) |
+| Automations (Rules/Scripts) | ⬜ offen | Heizung (22 Rules, 12 Scripts), Fenster (17), Wetter (19), SolarBatterie (16), Simulation (8), Beschattung (5), Haustür/Zisterne/Alarm … |
+| Wetter (OpenWeatherMap) | ⬜ offen | offizielle HA-Integration, API-Key im UI eintragen (alten Key rotieren!) |
+| sonnen-Batterie | ⬜ offen | offizielle HA-Integration |
+| Astro/Sonne | ⬜ offen | HA-`sun`-Integration (+ `ephemeris` für Tageszeiten) |
+| Persistenz (rrd4j) | ⬜ offen | HA-Recorder + InfluxDB/LTS je nach Bedarf (Charts) |
+| Sitemap/UI | ⬜ offen | HA-Dashboards neu aufbauen (nicht 1:1) |
+
+## Struktur
+
+```
+configuration.yaml          Grundgerüst mit packages-Einbindung
+packages/
+  knx.yaml                  komplette KNX-Konfiguration (selbständig aktivierbar)
+  homematic.yaml            Helfer-Vorlagen (nach CCU-Einrichtung IDs ersetzen)
+docs/
+  homematic-migration.md    Einrichtung CCU-Integration + Gerätetabelle (43 Geräte)
+```
+
+## Vorgehen bei Inbetriebnahme
+
+1. `configuration.yaml` als Vorlage übernehmen bzw. packages-Abschnitt einfügen.
+2. In `packages/knx.yaml` `local_ip` eintragen (IP des HA-Servers).
+3. KNX-Integration testen: ein Licht schalten, Rückmeldung prüfen. Die
+   state_address-Listen sind 1:1 aus openHAB übernommen – falls eine Lampe
+   keinen Status liefert, die eigene GA aus `state_address` entfernen und in
+   der ETS prüfen, ob der Aktor dort Status sendet.
+4. Rollläden: einmal Position fahren und prüfen; falls Position invertiert
+   erscheint (0 % = zu statt offen), bei der betreffenden Cover-Entity
+   `invert_position: true` ergänzen.
+5. HomeMatic-CCU-Integration im UI einrichten (docs/homematic-migration.md),
+   dann `packages/homematic.yaml` mit echten Entity-IDs aktivieren.
+6. Erst danach die Automations-Migration angehen.
+
+## Bemerkungen
+
+- openHAB-GA-Semantik: `<GA` = lesbar (Status-Anfangsabfrage), `GA1+GA2` =
+  erste GA schalten, weitere nur zuhören. In HA umgesetzt als `address` +
+  `state_address`-Liste.
+- `Aussen_Terrasse_Aus/Ein` (0/0/7, 0/0/8) sind Einzel-Kommando-GAs (Szenen),
+  in HA als schaltbare Switch-Entities ohne Status.
+- Die 4 Außenlicht-Status-Rückmeldungen (1/4/9–1/4/12, „Return“) sind als
+  eigene Binary-Sensoren umgesetzt; alternativ können sie als
+  `state_address` der jeweiligen Lampe dienen. Label „Balkon Return“ (1/4/12)
+  ist in openHAB vermutlich vertauscht mit „Nord“ – vor Aktivierung prüfen.
+- Zisternen-Bug aus openHAB (`CisternLevelRawMax`-Variable vs.
+  `Cistern_LevelRawMax`-Item, rules/Cistern.rules Zeile 38 nutzt den
+  festen Wert 10.88): in HA sauber als Input-Number lösen, nicht wiederholen.
+- **Sicherheit:** Der OpenWeatherMap-API-Key lag im Klartext in
+  `things/OpenWeatherMap.things` und im hochgeladenen Dump → Key bei OWM
+  rotieren. In HA gehört der Key ins Integration-UI, nie in YAML.

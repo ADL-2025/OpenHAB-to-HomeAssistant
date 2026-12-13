@@ -1,0 +1,543 @@
+# KNX-Migration von openHAB (KNX.things + KNX.items) nach Home Assistant
+# Erzeugt automatisch aus ./things/KNX.things - Gruppenadressen unverändert übernommen.
+#
+# Anschluss (openHAB-Bridge: TUNNEL auf 192.168.2.42:3671):
+knx:
+  tunneling:
+    host: 192.168.2.42
+    port: 3671
+    local_ip: 192.168.2.XXX   # TODO: IP des HA-Servers im selben Netz eintragen
+    # route_back: false
+
+  # ================= Licht =================
+  light:
+    # openHAB: Light_DG_Alles  [ ga = "0/0/6+0/0/1+0/0/3" ]
+    - name: "DG Alle Lampen"
+      address: "0/0/6"
+      state_address:
+        - "0/0/1"
+        - "0/0/3"
+    # openHAB: Light_DG_Bad_Decke  [ ga = "<1/7/2+0/0/1+0/0/3+0/0/6" ]
+    - name: "DG Bad Decke"
+      address: "1/7/2"
+      state_address:
+        - "1/7/2"
+        - "0/0/1"
+        - "0/0/3"
+        - "0/0/6"
+    # openHAB: Light_DG_Bad_Wand  [ ga = "<1/7/0+0/0/1+0/0/3+0/0/6" ]
+    - name: "DG Bad Wand"
+      address: "1/7/0"
+      state_address:
+        - "1/7/0"
+        - "0/0/1"
+        - "0/0/3"
+        - "0/0/6"
+    # openHAB: Light_DG_NOzimmer_Decke  [ ga = "<1/6/0+0/0/1+0/0/3+0/0/6" ]
+    - name: "DG Nils Decke"
+      address: "1/6/0"
+      state_address:
+        - "1/6/0"
+        - "0/0/1"
+        - "0/0/3"
+        - "0/0/6"
+    # openHAB: Light_DG_Gaestezimmer_Decke  [ ga = "<1/6/2+0/0/1+0/0/3+0/0/6" ]
+    - name: "DG Gäste Decke"
+      address: "1/6/2"
+      state_address:
+        - "1/6/2"
+        - "0/0/1"
+        - "0/0/3"
+        - "0/0/6"
+    # openHAB: Light_DG_SOzimmer_Decke  [ ga = "<1/6/4+0/0/1+0/0/3+0/0/6" ]
+    - name: "DG Lucie Decke"
+      address: "1/6/4"
+      state_address:
+        - "1/6/4"
+        - "0/0/1"
+        - "0/0/3"
+        - "0/0/6"
+    # openHAB: Light_DG_SWzimmer_Decke  [ ga = "<1/6/6+0/0/1+0/0/3+0/0/6" ]
+    - name: "DG Amélie Decke"
+      address: "1/6/6"
+      state_address:
+        - "1/6/6"
+        - "0/0/1"
+        - "0/0/3"
+        - "0/0/6"
+    # openHAB: Light_DG_Galerie_Decke  [ ga = "<1/7/4+0/0/1+0/0/3+0/0/6" ]
+    - name: "DG Galerie Decke"
+      address: "1/7/4"
+      state_address:
+        - "1/7/4"
+        - "0/0/1"
+        - "0/0/3"
+        - "0/0/6"
+    # openHAB: Light_DG_Galerie_Wand  [ ga = "<1/7/6+0/0/1+0/0/3+0/0/6" ]
+    - name: "DG Galerie Wand"
+      address: "1/7/6"
+      state_address:
+        - "1/7/6"
+        - "0/0/1"
+        - "0/0/3"
+        - "0/0/6"
+    # openHAB: Light_DG_Treppe  [ ga = "<1/5/0+0/0/1+0/0/3+0/0/6" ]
+    - name: "Treppe ins Dach"
+      address: "1/5/0"
+      state_address:
+        - "1/5/0"
+        - "0/0/1"
+        - "0/0/3"
+        - "0/0/6"
+    # openHAB: Light_EG_Alles  [ ga = "0/0/5+0/0/1+0/0/3" ]
+    - name: "Alle Lampen"
+      address: "0/0/5"
+      state_address:
+        - "0/0/1"
+        - "0/0/3"
+    # openHAB: Light_EG_Buero_Decke1  [ ga = "<1/1/0+0/0/1+0/0/3" ]
+    - name: "EG Büro Decke"
+      address: "1/1/0"
+      state_address:
+        - "1/1/0"
+        - "0/0/1"
+        - "0/0/3"
+    # openHAB: Light_EG_Buero_Decke2  [ ga = "<1/1/1+0/0/1+0/0/3" ]
+    - name: "EG Büro Decke"
+      address: "1/1/1"
+      state_address:
+        - "1/1/1"
+        - "0/0/1"
+        - "0/0/3"
+    # openHAB: Light_EG_WC_Wand  [ ga = "<1/2/1+0/0/1+0/0/3" ]
+    - name: "EG WC Wand"
+      address: "1/2/1"
+      state_address:
+        - "1/2/1"
+        - "0/0/1"
+        - "0/0/3"
+    # openHAB: Light_EG_Bad_Decke  [ ga = "<1/2/2+0/0/1+0/0/3" ]
+    - name: "EG Bad Decke"
+      address: "1/2/2"
+      state_address:
+        - "1/2/2"
+        - "0/0/1"
+        - "0/0/3"
+    # openHAB: Light_EG_Bad_Wand  [ ga = "<1/2/3+0/0/1+0/0/3" ]
+    - name: "EG Bad Wand"
+      address: "1/2/3"
+      state_address:
+        - "1/2/3"
+        - "0/0/1"
+        - "0/0/3"
+    # openHAB: Light_EG_SZ_Decke  [ ga = "<1/0/0+0/0/1+0/0/2+0/0/3" ]
+    - name: "EG SZ Decke"
+      address: "1/0/0"
+      state_address:
+        - "1/0/0"
+        - "0/0/1"
+        - "0/0/2"
+        - "0/0/3"
+    # openHAB: Light_EG_SZ_Wand  [ ga = "<1/0/1+0/0/1+0/0/2+0/0/3" ]
+    - name: "EG SZ Wand"
+      address: "1/0/1"
+      state_address:
+        - "1/0/1"
+        - "0/0/1"
+        - "0/0/2"
+        - "0/0/3"
+    # openHAB: Light_EG_SZ_Schrank  [ ga = "<1/0/2+0/0/1+0/0/2+0/0/3" ]
+    - name: "EG SZ Schrank"
+      address: "1/0/2"
+      state_address:
+        - "1/0/2"
+        - "0/0/1"
+        - "0/0/2"
+        - "0/0/3"
+    # openHAB: Light_EG_KuecheTheke  [ ga = "<1/3/1+0/0/1+0/0/5+0/0/3" ]
+    - name: "EG Küche Theke"
+      address: "1/3/1"
+      state_address:
+        - "1/3/1"
+        - "0/0/1"
+        - "0/0/5"
+        - "0/0/3"
+    # openHAB: Light_EG_KuecheDecke  [ ga = "<1/3/2+0/0/1+0/0/5+0/0/3" ]
+    - name: "EG Küche Decke"
+      address: "1/3/2"
+      state_address:
+        - "1/3/2"
+        - "0/0/1"
+        - "0/0/5"
+        - "0/0/3"
+    # openHAB: Light_EG_EZ_Tisch  [ ga = "<1/3/3+0/0/1+0/0/5+0/0/3" ]
+    - name: "EG EZ Tisch"
+      address: "1/3/3"
+      state_address:
+        - "1/3/3"
+        - "0/0/1"
+        - "0/0/5"
+        - "0/0/3"
+    # openHAB: Light_EG_WZ_Decke1  [ ga = "<1/3/4+0/0/1+0/0/5+0/0/3" ]
+    - name: "EG WZ Decke"
+      address: "1/3/4"
+      state_address:
+        - "1/3/4"
+        - "0/0/1"
+        - "0/0/5"
+        - "0/0/3"
+    # openHAB: Light_EG_WZ_Decke2  [ ga = "<1/3/7+0/0/1+0/0/5+0/0/3" ]
+    - name: "EG WZ Decke"
+      address: "1/3/7"
+      state_address:
+        - "1/3/7"
+        - "0/0/1"
+        - "0/0/5"
+        - "0/0/3"
+    # openHAB: Light_EG_Flur  [ ga = "<1/2/0+5/3/0+0/0/1+0/0/3" ]
+    - name: "EG Flur Decke"
+      address: "1/2/0"
+      state_address:
+        - "1/2/0"
+        - "5/3/0"
+        - "0/0/1"
+        - "0/0/3"
+    # openHAB: Light_UG_Treppe  [ ga = "<1/5/1+0/0/1+0/0/3" ]
+    - name: "Treppe in den Keller"
+      address: "1/5/1"
+      state_address:
+        - "1/5/1"
+        - "0/0/1"
+        - "0/0/3"
+    # openHAB: Light_Aussen_Hof  [ ga = "<1/4/4+1/4/1+1/4/5+0/0/3" ]
+    - name: "Garage"
+      address: "1/4/4"
+      state_address:
+        - "1/4/4"
+        - "1/4/1"
+        - "1/4/5"
+        - "0/0/3"
+    # openHAB: Light_Aussen_Terrasse  [ ga = "<1/4/1+1/4/4+1/4/5+0/0/3" ]
+    - name: "Terrasse"
+      address: "1/4/1"
+      state_address:
+        - "1/4/1"
+        - "1/4/4"
+        - "1/4/5"
+        - "0/0/3"
+    # openHAB: Light_Aussen_Haustuer  [ ga = "<1/4/0+1/4/4+1/4/1+0/0/3" ]
+    - name: "Haustür"
+      address: "1/4/0"
+      state_address:
+        - "1/4/0"
+        - "1/4/4"
+        - "1/4/1"
+        - "0/0/3"
+    # openHAB: Light_Aussen_Balkon  [ ga = "<1/4/7+0/0/3" ]
+    - name: "Balkon"
+      address: "1/4/7"
+      state_address:
+        - "1/4/7"
+        - "0/0/3"
+    # openHAB: Light_Aussen_Nord  [ ga = "<1/4/6+1/4/5+1/4/0+0/0/3" ]
+    - name: "Nord"
+      address: "1/4/6"
+      state_address:
+        - "1/4/6"
+        - "1/4/5"
+        - "1/4/0"
+        - "0/0/3"
+    # openHAB: DarkBright  [ ga = "7/1/0" ]
+    - name: "Dunkel/Hell"
+      address: "7/1/0"
+    # openHAB: Plug_EG_WZ1  [ ga = "<1/3/9+0/0/1+0/0/5+0/0/3" ]
+    - name: "WZ Steckdosen Nord"
+      address: "1/3/9"
+      state_address:
+        - "1/3/9"
+        - "0/0/1"
+        - "0/0/5"
+        - "0/0/3"
+    # openHAB: Plug_EG_WZ2  [ ga = "<1/3/5+0/0/1+0/0/5+0/0/3" ]
+    - name: "WZ Steckdosen Süd"
+      address: "1/3/5"
+      state_address:
+        - "1/3/5"
+        - "0/0/1"
+        - "0/0/5"
+        - "0/0/3"
+    # openHAB: Plug_EG_Kueche  [ ga = "<1/3/8" ]
+    - name: "Dunstabzughaube"
+      address: "1/3/8"
+      state_address: "1/3/8"
+    # openHAB: Plug_EG_Buero  [ ga = "<1/1/2" ]
+    - name: "Büro Steckdosen"
+      address: "1/1/2"
+      state_address: "1/1/2"
+    # openHAB: Plug_DG_Galerie  [ ga = "<6/1/6" ]
+    - name: "Galerie Steckdosen"
+      address: "6/1/6"
+      state_address: "6/1/6"
+    # openHAB: Plug_DG_NOzimmer  [ ga = "<6/0/0" ]
+    - name: "Nils Steckdosen"
+      address: "6/0/0"
+      state_address: "6/0/0"
+    # openHAB: Plug_DG_Gaestezimmer  [ ga = "<6/0/2" ]
+    - name: "Gäste Steckdosen"
+      address: "6/0/2"
+      state_address: "6/0/2"
+    # openHAB: Plug_DG_SOzimmer  [ ga = "<6/0/4" ]
+    - name: "Lucie Steckdosen"
+      address: "6/0/4"
+      state_address: "6/0/4"
+    # openHAB: Plug_DG_SWzimmer  [ ga = "<6/0/6" ]
+    - name: "Amélie Steckdosen"
+      address: "6/0/6"
+      state_address: "6/0/6"
+    # openHAB: Plug_Aussen_Terrasse  [ ga = "<1/4/3+0/0/1" ]
+    - name: "Steckdose Terrasse"
+      address: "1/4/3"
+      state_address:
+        - "1/4/3"
+        - "0/0/1"
+    # openHAB: Aussen_Terrasse_Aus  [ ga = "<0/0/7" ]
+    - name: "Terrassenlicht aus"
+      address: "0/0/7"
+    # openHAB: Aussen_Terrasse_Ein  [ ga = "<0/0/8" ]
+    - name: "Terrassenlicht ein"
+      address: "0/0/8"
+    # openHAB: EG_HaustuerSchloss  [ ga = "<5/3/2" ]
+    - name: "Haustürschloss öffnen"
+      address: "5/3/2"
+      state_address: "5/3/2"
+    # openHAB: Cistern_Error  [ ga = "<9/0/1" ]
+    - name: "Zisterne Error"
+      address: "9/0/1"
+      state_address: "9/0/1"
+
+  # ================= Rollläden / Dachfenster =================
+  cover:
+    # openHAB: Rollladen_WohnEsszimmer  [ upDown = "0/1/0", stopMove = "0/1/1" ]
+    - name: "Alle Rollläden"
+      move_long_address: "0/1/0"
+      move_short_address: "0/1/1"
+    # openHAB: Rollladen_EG_Buero  [ upDown = "2/1/1", stopMove = "2/1/0", position = "<2/1/2" ]
+    - name: "Rollladen Büro"
+      move_long_address: "2/1/1"
+      move_short_address: "2/1/0"
+      position_address: "2/1/2"
+      position_state_address: "2/1/2"
+    # openHAB: Rollladen_EG_WC  [ upDown = "2/2/1", stopMove = "2/2/0", position = "<2/2/4" ]
+    - name: "Rollladen WC"
+      move_long_address: "2/2/1"
+      move_short_address: "2/2/0"
+      position_address: "2/2/4"
+      position_state_address: "2/2/4"
+    # openHAB: Rollladen_EG_Bad  [ upDown = "2/2/3", stopMove = "2/2/2", position = "<2/2/5" ]
+    - name: "Rollladen Bad"
+      move_long_address: "2/2/3"
+      move_short_address: "2/2/2"
+      position_address: "2/2/5"
+      position_state_address: "2/2/5"
+    # openHAB: Rollladen_EG_SZ_F  [ upDown = "2/0/0", stopMove = "2/0/1", position = "<2/0/4" ]
+    - name: "Rollladen SZ Fenster"
+      move_long_address: "2/0/0"
+      move_short_address: "2/0/1"
+      position_address: "2/0/4"
+      position_state_address: "2/0/4"
+    # openHAB: Rollladen_EG_SZ_T  [ upDown = "2/0/3", stopMove = "2/0/2", position = "<2/0/5" ]
+    - name: "Rollladen SZ Tür"
+      move_long_address: "2/0/3"
+      move_short_address: "2/0/2"
+      position_address: "2/0/5"
+      position_state_address: "2/0/5"
+    # openHAB: Rollladen_EG_Kueche  [ upDown = "2/3/1", stopMove = "2/3/0", position = "<2/3/14" ]
+    - name: "Rollladen Küche"
+      move_long_address: "2/3/1"
+      move_short_address: "2/3/0"
+      position_address: "2/3/14"
+      position_state_address: "2/3/14"
+    # openHAB: Rollladen_EG_EZ_O  [ upDown = "2/3/3", stopMove = "2/3/2", position = "<2/3/15" ]
+    - name: "Rollladen EZ Ost"
+      move_long_address: "2/3/3"
+      move_short_address: "2/3/2"
+      position_address: "2/3/15"
+      position_state_address: "2/3/15"
+    # openHAB: Rollladen_EG_EZ_S  [ upDown = "2/3/5", stopMove = "2/3/4", position = "<2/3/16" ]
+    - name: "Rollladen EZ Süd"
+      move_long_address: "2/3/5"
+      move_short_address: "2/3/4"
+      position_address: "2/3/16"
+      position_state_address: "2/3/16"
+    # openHAB: Rollladen_EG_EZ_T  [ upDown = "2/3/7", stopMove = "2/3/6", position = "<2/3/17" ]
+    - name: "Rollladen EZ-Tür"
+      move_long_address: "2/3/7"
+      move_short_address: "2/3/6"
+      position_address: "2/3/17"
+      position_state_address: "2/3/17"
+    # openHAB: Rollladen_EG_EZ_Markise  [ upDown = "3/1/1", stopMove = "3/1/0", position = "<3/1/2" ]
+    - name: "EZ Markise"
+      move_long_address: "3/1/1"
+      move_short_address: "3/1/0"
+      position_address: "3/1/2"
+      position_state_address: "3/1/2"
+    # openHAB: Rollladen_EG_WZ_T  [ upDown = "2/3/9", stopMove = "2/3/8", position = "<2/3/18" ]
+    - name: "Rollladen WZ Tür"
+      move_long_address: "2/3/9"
+      move_short_address: "2/3/8"
+      position_address: "2/3/18"
+      position_state_address: "2/3/18"
+    # openHAB: Rollladen_EG_WZ_S  [ upDown = "2/3/11", stopMove = "2/3/10", position = "<2/3/19" ]
+    - name: "Rollladen WZ Süd"
+      move_long_address: "2/3/11"
+      move_short_address: "2/3/10"
+      position_address: "2/3/19"
+      position_state_address: "2/3/19"
+    # openHAB: Rollladen_EG_WZ_W  [ upDown = "2/3/13", stopMove = "2/3/12", position = "<2/3/20" ]
+    - name: "Rollladen WZ West"
+      move_long_address: "2/3/13"
+      move_short_address: "2/3/12"
+      position_address: "2/3/20"
+      position_state_address: "2/3/20"
+    # openHAB: Rollladen_EG_WZ_Markise  [ upDown = "3/0/1", stopMove = "3/0/0", position = "<3/0/2" ]
+    - name: "WZ Markise"
+      move_long_address: "3/0/1"
+      move_short_address: "3/0/0"
+      position_address: "3/0/2"
+      position_state_address: "3/0/2"
+    # openHAB: Rollladen_DG_Galerie  [ upDown = "<2/4/0" ]
+    - name: "Rollladen Dachfenster"
+      move_long_address: "2/4/0"
+    # openHAB: Window_DG_GalerieO  [ upDown = "<4/0/0" ]
+    - name: "Dachfenster"
+      move_long_address: "4/0/0"
+
+  # ================= Fenster-/Türkontakte & Status =================
+  binary_sensor:
+    # openHAB: Light_Aussen_TerrasseReturn  [ ga = "1/4/9" ]
+    - name: "Terrasse Return"
+      state_address: "1/4/9"
+      device_class: light
+    # openHAB: Light_Aussen_HofReturn  [ ga = "1/4/10" ]
+    - name: "Garage Return"
+      state_address: "1/4/10"
+      device_class: light
+    # openHAB: Light_Aussen_EingangReturn  [ ga = "1/4/11" ]
+    - name: "Haustür Return"
+      state_address: "1/4/11"
+      device_class: light
+    # openHAB: Light_Aussen_NordReturn  [ ga = "1/4/12" ]
+    - name: "Balkon Return"
+      state_address: "1/4/12"
+      device_class: light
+    # openHAB: Luminosity_Aussen_Hof  [ ga = "<7/0/0" ]
+    - name: "Garage Helligkeitssensor"
+      state_address: "7/0/0"
+      device_class: light
+    # openHAB: Luminosity_Aussen_Terrasse  [ ga = "<7/0/1" ]
+    - name: "Terrasse Helligkeitssensor"
+      state_address: "7/0/1"
+      device_class: light
+    # openHAB: Luminosity_Aussen_Haustuer  [ ga = "<7/0/2" ]
+    - name: "Haustür Helligkeitssensor"
+      state_address: "7/0/2"
+      device_class: light
+    # openHAB: Luminosity_Aussen_Balkon  [ ga = "<7/0/3" ]
+    - name: "Balkon Helligkeitssensor"
+      state_address: "7/0/3"
+      device_class: light
+    # openHAB: Door_EG_Haustuer  [ ga = "<5/3/0" ]
+    - name: "Haustür"
+      state_address: "5/3/0"
+      device_class: door
+    # openHAB: Door_EG_HaustuerLocked  [ ga = "<5/3/1" ]
+    - name: "Haustür abgeschlossen"
+      state_address: "5/3/1"
+      device_class: door
+    # openHAB: Window_EG_Buero_L  [ ga = "<5/2/9" ]
+    - name: "EG Bürofenster links"
+      state_address: "5/2/9"
+      device_class: window
+    # openHAB: Window_EG_Buero_R  [ ga = "<5/2/10" ]
+    - name: "EG Bürofenster rechts"
+      state_address: "5/2/10"
+      device_class: window
+    # openHAB: Window_EG_WC  [ ga = "<5/2/0" ]
+    - name: "EG WC"
+      state_address: "5/2/0"
+      device_class: window
+    # openHAB: Window_EG_Bad  [ ga = "<5/2/1" ]
+    - name: "EG Bad"
+      state_address: "5/2/1"
+      device_class: window
+    # openHAB: Window_EG_SZ_L  [ ga = "<5/2/2" ]
+    - name: "EG SZ Fenster links"
+      state_address: "5/2/2"
+      device_class: window
+    # openHAB: Window_EG_SZ_R  [ ga = "<5/2/3" ]
+    - name: "EG SZ Fenster rechts"
+      state_address: "5/2/3"
+      device_class: window
+    # openHAB: Door_EG_SZ  [ ga = "<5/2/4" ]
+    - name: "EG SZ Tür"
+      state_address: "5/2/4"
+      device_class: door
+    # openHAB: Window_EG_Kueche  [ ga = "<5/2/5" ]
+    - name: "EG Küche"
+      state_address: "5/2/5"
+      device_class: window
+    # openHAB: Window_EG_EZ  [ ga = "<5/2/6" ]
+    - name: "EG EZ Fenster"
+      state_address: "5/2/6"
+      device_class: window
+    # openHAB: Door_EG_EZ  [ ga = "<5/2/7" ]
+    - name: "EG EZ Tür"
+      state_address: "5/2/7"
+      device_class: door
+    # openHAB: Door_EG_WZ  [ ga = "<5/2/8" ]
+    - name: "EG WZ Schiebetür"
+      state_address: "5/2/8"
+      device_class: door
+    # openHAB: Window_DG_Bad  [ ga = "<5/4/0" ]
+    - name: "DG Bad"
+      state_address: "5/4/0"
+      device_class: window
+    # openHAB: Window_DG_NOzimmer  [ ga = "<5/4/1" ]
+    - name: "DG Zimmer Nils"
+      state_address: "5/4/1"
+      device_class: window
+    # openHAB: Window_DG_GZ  [ ga = "<5/4/5" ]
+    - name: "DG Gästezimmer"
+      state_address: "5/4/5"
+      device_class: window
+    # openHAB: Window_DG_SOzimmer  [ ga = "<5/4/2" ]
+    - name: "DG Zimmer Lucie"
+      state_address: "5/4/2"
+      device_class: window
+    # openHAB: Window_DG_SWzimmer  [ ga = "<5/4/3" ]
+    - name: "DG Zimmer Amélie"
+      state_address: "5/4/3"
+      device_class: window
+    # openHAB: Door_UG_Hobbyraum  [ ga = "<5/1/1" ]
+    - name: "Hobbyraumtür"
+      state_address: "5/1/1"
+      device_class: door
+    # openHAB: Door_UG_Keller  [ ga = "<5/1/0" ]
+    - name: "Kellertür"
+      state_address: "5/1/0"
+      device_class: door
+    # openHAB: Window_UG_L  [ ga = "<5/0/0" ]
+    - name: "Kellerfenster links"
+      state_address: "5/0/0"
+      device_class: window
+    # openHAB: Window_UG_R  [ ga = "<5/0/1" ]
+    - name: "Kellerfenster rechts"
+      state_address: "5/0/1"
+      device_class: window
+
+  # ================= Sensoren =================
+  sensor:
+    # openHAB: Cistern_Level  [ ga = "<9/0/0" ]
+    - name: "Zisterne Niveau"
+      state_address: "9/0/0"
+      type: 2byte_unsigned   # openHAB-Bereich 0..20000 -> DPT 7 (2 Byte unsigned); bitte gegen ETS prüfen

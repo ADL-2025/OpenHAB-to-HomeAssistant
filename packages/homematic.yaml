@@ -1,0 +1,67 @@
+# Homematic-Quergruppen aus openHAB (Homematic.items) als HA-Helfer.
+#
+# WICHTIG: Die Entity-IDs vergibt die CCU-Integration automatisch bei der
+# Ersteinrichtung. Die Platzhalter unten (entity_id: ...) sind nach der
+# Einrichtung mit den echten IDs zu ersetzen (Entwicklerwerkzeuge → Zustände).
+#
+# Diese Datei wird über die packages-Struktur in configuration.yaml geladen
+# und darf erst aktiviert werden, wenn die IDs ersetzt sind. Bis dahin
+# auskommentiert lassen.
+
+# Template-Helfer: Irgendein Gerät mit leiser Batterie (ersetzt gBatteryState)
+# template:
+#   - binary_sensor:
+#       - name: "Homematic Batterie schwach"
+#         unique_id: hm_battery_low_any
+#         device_class: battery
+#         state: >
+#           {{ expand('group.hm_battery_low') | selectattr('state', 'eq', 'on') | list | count > 0 }}
+#       - name: "Homematic Rauchalarm"
+#         unique_id: hm_smoke_alarm_any
+#         device_class: smoke
+#         state: >
+#           {{ expand('group.hm_smoke') | selectattr('state', 'eq', 'on') | list | count > 0 }}
+
+# Gruppen (erst nach Ersteinrichtung aktivieren, IDs ersetzen):
+# group:
+#   - platform: group
+#     name: "Homematic Batterie schwach (Einzeln)"
+#     unique_id: hm_battery_low
+#     entities:
+#       - binary_sensor.PLATZHALTER_dg_bad_heizung_lowbat
+#       - binary_sensor.PLATZHALTER_dg_galerie_heizung_lowbat
+#       # ... alle weiteren *_low_battery Entities (Tabelle in docs/homematic-migration.md)
+#
+#   - platform: group
+#     name: "Rauchmelder"
+#     unique_id: hm_smoke
+#     entities:
+#       - binary_sensor.PLATZHALTER_dg_sw_rauchmelder_smoke
+#       - binary_sensor.PLATZHALTER_ug_flur_rauchmelder_smoke
+#       - binary_sensor.PLATZHALTER_ug_sz_rauchmelder_smoke
+#       - binary_sensor.PLATZHALTER_ug_wz_rauchmelder_smoke
+#       - binary_sensor.PLATZHALTER_keller_hobby_smoke
+#       - binary_sensor.PLATZHALTER_keller_brenner_smoke
+#       - binary_sensor.PLATZHALTER_keller_rauch_smoke
+#
+#   - platform: group
+#     name: "Fensterkontakte Homematic"
+#     unique_id: hm_windows
+#     entities:
+#       - binary_sensor.PLATZHALTER_dg_no_fenster_ost
+#       - binary_sensor.PLATZHALTER_dg_bad_fenster
+#       - binary_sensor.PLATZHALTER_ug_bad_fenster
+#       - binary_sensor.PLATZHALTER_ug_sz_fenster_links
+#       - binary_sensor.PLATZHALTER_ug_sz_fenster_rechts
+#       - binary_sensor.PLATZHALTER_ug_kueche_fenster
+#       - binary_sensor.PLATZHALTER_ug_wz_fenster_ost_links
+#       - binary_sensor.PLATZHALTER_ug_wz_fenster_ost_rechts
+#       - binary_sensor.PLATZHALTER_ug_wz_fenster_sued
+#
+#   - platform: group
+#     name: "Türen Homematic"
+#     unique_id: hm_doors
+#     entities:
+#       - binary_sensor.PLATZHALTER_ug_haustuere
+#       - binary_sensor.PLATZHALTER_garage_links
+#       - binary_sensor.PLATZHALTER_garage_rechts

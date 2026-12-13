@@ -1,0 +1,24 @@
+# Home Assistant Grundkonfiguration – Migration von openHAB 4.3
+#
+# Diese Datei ist eine Vorlage. Wenn du bereits eine configuration.yaml hast,
+# nur die gezeigten Abschnitte übernehmen (homeassistant.packages, knx-Verweis
+# entfällt, da im Paket enthalten).
+
+homeassistant:
+  name: Zuhause
+  unit_system: metric
+  temperature_unit: C
+  time_zone: Europe/Berlin
+  language: de
+  packages: !include_dir_named packages
+
+# Automations/Scripts: In HA üblicherweise über das UI verwaltet und in
+# automations.yaml / scripts.yaml abgelegt (wird im Schritt „Automations
+# migrieren" befüllt).
+automation: !include automations.yaml
+script: !include scripts.yaml
+
+# KNX ist im Paket packages/knx.yaml definiert (Anschluss, Licht, Rollläden,
+# Kontakte, Zisterne) – hier nichts weiter nötig.
+# Homematic wird NICHT über YAML eingerichtet, sondern im UI über die
+# HomeMatic-CCU-Integration (siehe docs/homematic-migration.md).

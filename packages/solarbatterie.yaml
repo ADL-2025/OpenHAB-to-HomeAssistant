@@ -1,15 +1,14 @@
 # SolarBatterie-Migration von openHAB (rules/SolarBattery.rules + items/SolarBattery.items)
 #
-# Quelle: sonnenBatterie (192.168.2.69) über die offizielle "sonnen"-Integration
-# von Home Assistant (UI-Einrichtung, Host-IP). Alle sensor.PLATZHALTER_sonnen_*
-# sind Platzhalter -> nach Integrationseinrichtung die echten Entity-IDs eintragen:
-#   sensor.PLATZHALTER_sonnen_batterie_ladestand   (batteryLevel)
-#   sensor.PLATZHALTER_sonnen_pv_produktion        (solarProduction, W)
-#   sensor.PLATZHALTER_sonnen_verbrauch            (consumption, W)
-#   sensor.PLATZHALTER_sonnen_batterie_laden       (batteryCharging, W)
-#   sensor.PLATZHALTER_sonnen_batterie_entladen    (batteryDischarging, W)
-#   sensor.PLATZHALTER_sonnen_einspeisung          (gridFeedIn, W)
-#   sensor.PLATZHALTER_sonnen_netzbezug            (gridConsumption, W)
+# Quelle: sonnenBatterie (192.168.2.69) - die sensor.sonnen_*-Entities stammen
+# aus packages/sonnen.yaml (lokale REST-API v2, endgültige IDs):
+#   sensor.sonnen_batterie_ladestand   (batteryLevel, %)
+#   sensor.sonnen_pv_produktion        (solarProduction, W)
+#   sensor.sonnen_verbrauch            (consumption, W)
+#   sensor.sonnen_batterie_laden       (batteryCharging, W)
+#   sensor.sonnen_batterie_entladen    (batteryDischarging, W)
+#   sensor.sonnen_einspeisung          (gridFeedIn, W)
+#   sensor.sonnen_netzbezug            (gridConsumption, W)
 #
 # openHAB-Logik (W -> kWh über 30-s-Updates, /120000) wird in HA idiomatisch:
 #   Leistung -> Riemann-Summe (kWh) -> utility_meter (Tag). Peaks (kW) und
@@ -20,7 +19,7 @@ sensor:
   - platform: integration
     name: "PV Energie kumuliert"
     unique_id: sb_pv_energie_kumuliert
-    source: sensor.PLATZHALTER_sonnen_pv_produktion
+    source: sensor.sonnen_pv_produktion
     method: left
     unit_time: h
     round: 2
@@ -28,7 +27,7 @@ sensor:
   - platform: integration
     name: "Stromverbrauch Energie kumuliert"
     unique_id: sb_verbrauch_energie_kumuliert
-    source: sensor.PLATZHALTER_sonnen_verbrauch
+    source: sensor.sonnen_verbrauch
     method: left
     unit_time: h
     round: 2
@@ -115,21 +114,21 @@ automation:
     alias: "SolarBatterie: PV-Peak aktualisieren"
     trigger:
       - platform: state
-        entity_id: sensor.PLATZHALTER_sonnen_pv_produktion
+        entity_id: sensor.sonnen_pv_produktion
     action:
       - action: input_number.set_value
         data:
-          value: "{{ [states('input_number.sb_pv_peak_heute') | float(0), states('sensor.PLATZHALTER_sonnen_pv_produktion') | float(0) / 1000] | max }}"
+          value: "{{ [states('input_number.sb_pv_peak_heute') | float(0), states('sensor.sonnen_pv_produktion') | float(0) / 1000] | max }}"
         target:
           entity_id: input_number.sb_pv_peak_heute
       - action: input_number.set_value
         data:
-          value: "{{ [states('input_number.sb_pv_peak_jahr') | float(0), states('sensor.PLATZHALTER_sonnen_pv_produktion') | float(0) / 1000] | max }}"
+          value: "{{ [states('input_number.sb_pv_peak_jahr') | float(0), states('sensor.sonnen_pv_produktion') | float(0) / 1000] | max }}"
         target:
           entity_id: input_number.sb_pv_peak_jahr
       - action: input_number.set_value
         data:
-          value: "{{ [states('input_number.sb_pv_peak_ever') | float(0), states('sensor.PLATZHALTER_sonnen_pv_produktion') | float(0) / 1000] | max }}"
+          value: "{{ [states('input_number.sb_pv_peak_ever') | float(0), states('sensor.sonnen_pv_produktion') | float(0) / 1000] | max }}"
         target:
           entity_id: input_number.sb_pv_peak_ever
 
@@ -138,21 +137,21 @@ automation:
     alias: "SolarBatterie: Verbrauchs-Peak aktualisieren"
     trigger:
       - platform: state
-        entity_id: sensor.PLATZHALTER_sonnen_verbrauch
+        entity_id: sensor.sonnen_verbrauch
     action:
       - action: input_number.set_value
         data:
-          value: "{{ [states('input_number.sb_verbrauch_peak_heute') | float(0), states('sensor.PLATZHALTER_sonnen_verbrauch') | float(0) / 1000] | max }}"
+          value: "{{ [states('input_number.sb_verbrauch_peak_heute') | float(0), states('sensor.sonnen_verbrauch') | float(0) / 1000] | max }}"
         target:
           entity_id: input_number.sb_verbrauch_peak_heute
       - action: input_number.set_value
         data:
-          value: "{{ [states('input_number.sb_verbrauch_peak_jahr') | float(0), states('sensor.PLATZHALTER_sonnen_verbrauch') | float(0) / 1000] | max }}"
+          value: "{{ [states('input_number.sb_verbrauch_peak_jahr') | float(0), states('sensor.sonnen_verbrauch') | float(0) / 1000] | max }}"
         target:
           entity_id: input_number.sb_verbrauch_peak_jahr
       - action: input_number.set_value
         data:
-          value: "{{ [states('input_number.sb_verbrauch_peak_ever') | float(0), states('sensor.PLATZHALTER_sonnen_verbrauch') | float(0) / 1000] | max }}"
+          value: "{{ [states('input_number.sb_verbrauch_peak_ever') | float(0), states('sensor.sonnen_verbrauch') | float(0) / 1000] | max }}"
         target:
           entity_id: input_number.sb_verbrauch_peak_ever
 

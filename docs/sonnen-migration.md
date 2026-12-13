@@ -6,23 +6,43 @@ Quelle: `things/SolarBattery.things` (openHAB-sonnen-Binding, Thing
 ## Stand der Migration
 
 Die **Regel-Logik ist bereits migriert** — `packages/solarbatterie.yaml`
-verwendet seit der SolarBatterie-Migration die Platzhalter-Sensoren:
+verwendet die endgültigen Sensoren aus `packages/sonnen.yaml` (Pfad A):
 
 ```
-sensor.PLATZHALTER_sonnen_batterie_ladestand   (batteryLevel, %)
-sensor.PLATZHALTER_sonnen_pv_produktion        (solarProduction, W)
-sensor.PLATZHALTER_sonnen_verbrauch            (consumption, W)
-sensor.PLATZHALTER_sonnen_batterie_laden       (batteryCharging, W)
-sensor.PLATZHALTER_sonnen_batterie_entladen    (batteryDischarging, W)
-sensor.PLATZHALTER_sonnen_einspeisung          (gridFeedIn, W)
-sensor.PLATZHALTER_sonnen_netzbezug            (gridConsumption, W)
+sensor.sonnen_batterie_ladestand   (batteryLevel, %)
+sensor.sonnen_pv_produktion        (solarProduction, W)
+sensor.sonnen_verbrauch            (consumption, W)
+sensor.sonnen_batterie_laden       (batteryCharging, W)
+sensor.sonnen_batterie_entladen    (batteryDischarging, W)
+sensor.sonnen_einspeisung          (gridFeedIn, W)
+sensor.sonnen_netzbezug            (gridConsumption, W)
 ```
 
-Diese IDs entstehen, wenn die Entities in HA auf die deutschen Namen
-(„Sonnen Batterie Ladestand“ …) umbenannt werden — siehe unten. Alternativ
-die IDs in `packages/solarbatterie.yaml` an die echten Entities anpassen.
+## Pfad A – REST-Paket (aktiv, `packages/sonnen.yaml`)
 
-## Einrichtung (UI, kein YAML)
+Analog zur openHAB-Rohdaten-Anbindung: ein `rest`-Sensor fragt die lokale
+sonnen-API ab (`http://192.168.2.69/api/v2/status`, alle 10 s — im Original
+pollte das HTTP-Binding im Sekundentakt, 10 s reichen für die 30-s-Logik) und
+7 Template-Sensoren erzeugen die IDs oben mit exakt den erwarteten Namen.
+
+- **Laden/Entladen** und **Einspeisung/Netzbezug** werden wie in den ersten
+  beiden openHAB-Rules aus dem Vorzeichen abgeleitet
+  (`Pac_total_W` > 0 = Laden, `GridFeedIn_W` < 0 = Netzbezug).
+- Funktioniert ohne UI-Einrichtung; einfach `configuration.yaml` (bzw.
+  Packages) laden.
+- **Token**: Bei neuerer Firmware verlangt die v2-API einen Bearer-Token
+  (my.sonnen.de). Dann im `rest`-Block den auskommentierten `headers`-Teil
+  aktivieren und `sonnen_api_token` in `secrets.yaml` eintragen.
+- Falls die Sensoren `unavailable` bleiben: im Browser
+  `http://192.168.2.69/api/v2/status` aufrufen und die JSON-Feldnamen
+  prüfen (bei sehr alten Firmware-Ständen heißen die Felder anders, dann
+  `json_attributes` anpassen).
+
+## Pfad B – offizielle Integration (optional, UI, kein YAML)
+
+Nur falls du statt des REST-Pakets die offizielle Integration nutzen willst
+(dann `packages/sonnen.yaml` weglassen und die IDs in `solarbatterie.yaml`
+auf die Integrations-Entities umstellen):
 
 1. **Einstellungen → Geräte & Dienste → Integration hinzufügen →
    „sonnen“** (Suchfeld: „sonnen“).
@@ -69,7 +89,7 @@ Original auskommentiert, die Channels lieferten das schon). In HA
 liefert `batteryCharging` / `batteryDischarging` und `gridFeedIn` /
 `gridConsumption` direkt als getrennte Sensoren.
 
-## Nach der Einrichtung
+## Nach der Einrichtung (nur Pfad B)
 
 1. Die 7 neuen Sensoren auf die Namen „Sonnen Batterie Ladestand“,
    „Sonnen PV Produktion“, „Sonnen Verbrauch“, „Sonnen Batterie Laden“,

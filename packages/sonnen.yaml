@@ -1,0 +1,102 @@
+# sonnen-Batterie: 7 Sensoren über die lokale sonnen-REST-API (v2)
+#
+# Analog zur openHAB-Rohdaten-Anbindung (SB_ChargingRaw / SB_PVinjectionRaw,
+# http-binding, JSONPATH) - dieselbe API, die auch die offizielle HA-"sonnen"-
+# Integration nutzt. Vorteil: funktioniert sofort mit der Host-IP, ohne
+# API-Token-Thematik im Config-Flow; die Entity-IDs sind endgültig und
+# decken sich 1:1 mit packages/solarbatterie.yaml.
+#
+# Alternative: offizielle Integration im UI einrichten (docs/sonnen-migration.md,
+# Abschnitt "Pfad B") und dieses Paket weglassen.
+#
+# Neuere Firmware verlangt ggf. einen API-Token (my.sonnen.de). Dann den
+# auskommentierten headers-Block aktivieren und sonnen_api_token in
+# secrets.yaml eintragen.
+
+rest:
+  - resource: "http://192.168.2.69:80/api/v2/status"
+    scan_interval: 10
+    name: "Sonnen Rohdaten"
+    # headers:
+    #   Authorization: "Bearer !secret sonnen_api_token"
+    verify_ssl: false
+    json_attributes:
+      - USOC
+      - RSOC
+      - Consumption_W
+      - Production_W
+      - GridFeedIn_W
+      - Pac_total_W
+      - RemainingCapacity_Wh
+      - FullCapacity_Wh
+      - Timestamp
+    value_template: "{{ value_json.Timestamp | default('unavailable') }}"
+
+template:
+  # openHAB: SB_SOC / BatteryLevel [ ga channel batteryLevel ]
+  - sensor:
+      - name: "Sonnen Batterie Ladestand"
+        unique_id: sonnen_batterie_ladestand
+        unit_of_measurement: "%"
+        state_class: measurement
+        device_class: battery
+        state: >
+          {{ state_attr('sensor.sonnen_rohdaten', 'USOC') | float(0) }}
+  # openHAB: SB_PVpower (channel solarProduction)
+  - sensor:
+      - name: "Sonnen PV Produktion"
+        unique_id: sonnen_pv_produktion
+        unit_of_measurement: "W"
+        state_class: measurement
+        device_class: power
+        state: >
+          {{ state_attr('sensor.sonnen_rohdaten', 'Production_W') | float(0) }}
+  # openHAB: SB_PowerConsumption (channel consumption)
+  - sensor:
+      - name: "Sonnen Verbrauch"
+        unique_id: sonnen_verbrauch
+        unit_of_measurement: "W"
+        state_class: measurement
+        device_class: power
+        state: >
+          {{ state_attr('sensor.sonnen_rohdaten', 'Consumption_W') | float(0) }}
+  # openHAB: rule "SB_Charging aus Raw": Pac_total_W > 0 -> Laden
+  - sensor:
+      - name: "Sonnen Batterie Laden"
+        unique_id: sonnen_batterie_laden
+        unit_of_measurement: "W"
+        state_class: measurement
+        device_class: power
+        state: >
+          {% set pac = state_attr('sensor.sonnen_rohdaten', 'Pac_total_W') | float(0) %}
+          {{ [pac, 0] | max }}
+  # openHAB: rule "SB_Charging aus Raw": Pac_total_W < 0 -> Entladen
+  - sensor:
+      - name: "Sonnen Batterie Entladen"
+        unique_id: sonnen_batterie_entladen
+        unit_of_measurement: "W"
+        state_class: measurement
+        device_class: power
+        state: >
+          {% set pac = state_attr('sensor.sonnen_rohdaten', 'Pac_total_W') | float(0) %}
+          {{ [-pac, 0] | max }}
+  # openHAB: rule "SB_GridSupply aus Raw": GridFeedIn_W < 0 -> Netzbezug
+  - sensor:
+      - name: "Sonnen Netzbezug"
+        unique_id: sonnen_netzbezug
+        unit_of_measurement: "W"
+        state_class: measurement
+        device_class: power
+        state: >
+          {% set grid = state_attr('sensor.sonnen_rohdaten', 'GridFeedIn_W') | float(0) %}
+          {{ [-grid, 0] | max }}
+  # openHAB: rule "SB_GridSupply aus Raw": GridFeedIn_W > 0 -> Einspeisung
+  - sensor:
+      - name: "Sonnen Einspeisung"
+        unique_id: sonnen_einspeisung
+        unit_of_measurement: "W"
+        state_class: measurement
+        device_class: power
+        state: >
+          {% set grid = state_attr('sensor.sonnen_rohdaten', 'GridFeedIn_W') | float(0) %}
+          {{ [grid, 0] | max }}

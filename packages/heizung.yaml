@@ -192,7 +192,7 @@ automation:
       - choose:
           - conditions:
               - condition: state
-                entity_id: light.eg_buro_decke1
+                entity_id: light.eg_buro_decke_1
                 state: 'on'
             sequence:
               - choose:

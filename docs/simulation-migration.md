@@ -27,10 +27,9 @@ Zufallszeiten: openHAB `Math::random`-Intervalle wurden 1:1 in Sekundenbereiche
 
 ## ShutterOpen / ShutterClose als Scripts
 
-- `script.shutter_open`: erst **alle öffnen** (openHAB `UP`), dann individuelle
-  Standard-Positionen pro Rollladen
-- `script.shutter_close`: nur die Standard-Positionen (openHAB sendete hier
-  kein DOWN – übernommen)
+- `script.shutter_open`: 12× voll öffnen (openHAB `UP` – keine Positionen)
+- `script.shutter_close`: individuelle Standard-Positionen, kein DOWN (openHAB
+  sendete hier kein `DOWN` – übernommen)
 
 **Positions-Skala gespiegelt:** openHAB-Rollladen 100 % = zu, HA-Cover
 100 % = offen. Übernommen: openHAB 80 → HA 20, 77 → 23, 94 → 6, 85 → 15,

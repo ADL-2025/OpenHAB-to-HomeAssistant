@@ -91,77 +91,29 @@ group:
       - cover.dachfenster
 
 script:
-  # openHAB: ShutterOpen.script (erst UP, dann individuelle Positionen;
-  # openHAB-% gespiegelt zu HA-%)
+  # openHAB: ShutterOpen.script (12x UP - voll öffnen, keine Positionen)
   shutter_open:
-    alias: "Rollläden: Öffnen auf Standard-Positionen"
+    alias: "Rollläden: Vollständig öffnen"
     mode: single
     sequence:
       - action: cover.open_cover
         target:
-          entity_id: group.alle_rolllaeden
-      - action: cover.set_cover_position
-        data:
-          position: 20   # openHAB 80
-        target:
-          entity_id: cover.rollladen_buro
-      - action: cover.set_cover_position
-        data:
-          position: 23   # openHAB 77
-        target:
-          entity_id: cover.rollladen_wc
-      - action: cover.set_cover_position
-        data:
-          position: 23   # openHAB 77
-        target:
-          entity_id: cover.rollladen_bad
-      - action: cover.set_cover_position
-        data:
-          position: 6    # openHAB 94
-        target:
-          entity_id: cover.rollladen_sz_fenster
-      - action: cover.set_cover_position
-        data:
-          position: 15   # openHAB 85
-        target:
-          entity_id: cover.rollladen_sz_tur
-      - action: cover.set_cover_position
-        data:
-          position: 23   # openHAB 77
-        target:
-          entity_id: cover.rollladen_kuche
-      - action: cover.set_cover_position
-        data:
-          position: 20   # openHAB 80
-        target:
-          entity_id: cover.rollladen_ez_ost
-      - action: cover.set_cover_position
-        data:
-          position: 20   # openHAB 80
-        target:
-          entity_id: cover.rollladen_ez_sud
-      - action: cover.set_cover_position
-        data:
-          position: 15   # openHAB 85
-        target:
-          entity_id: cover.rollladen_ez_tur
-      - action: cover.set_cover_position
-        data:
-          position: 15   # openHAB 85
-        target:
-          entity_id: cover.rollladen_wz_tur
-      - action: cover.set_cover_position
-        data:
-          position: 15   # openHAB 85
-        target:
-          entity_id: cover.rollladen_wz_sud
-      - action: cover.set_cover_position
-        data:
-          position: 30   # openHAB 70
-        target:
-          entity_id: cover.rollladen_wz_west
+          entity_id:
+            - cover.rollladen_buro
+            - cover.rollladen_wc
+            - cover.rollladen_bad
+            - cover.rollladen_sz_fenster
+            - cover.rollladen_sz_tur
+            - cover.rollladen_kuche
+            - cover.rollladen_ez_ost
+            - cover.rollladen_ez_sud
+            - cover.rollladen_ez_tur
+            - cover.rollladen_wz_tur
+            - cover.rollladen_wz_sud
+            - cover.rollladen_wz_west
 
-  # openHAB: ShutterClose.script (nur Standard-Positionen, kein DOWN)
+  # openHAB: ShutterClose.script (nur individuelle Standard-Positionen, kein DOWN;
+  # openHAB-% gespiegelt zu HA-%)
   shutter_close:
     alias: "Rollläden: Schließen auf Standard-Positionen"
     mode: single

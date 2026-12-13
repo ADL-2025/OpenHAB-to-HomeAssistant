@@ -1,0 +1,115 @@
+# Einbruch-/Alarm-Migration von openHAB (rules/IntrusionDetection.rules,
+# Items KNX_Einbruch_* aus items/KNX.items, MailAction aus transform/mail.map)
+#
+# openHAB-Original:
+#   - Cistern... nein: "IntrusionDetection"-Item (String) wurde bei JEDEM
+#     Kontaktwechsel neu gesetzt -> Mail bei Aenderung
+#   - Bei geoeffnetem Kontakt waehrend aktivierter Ueberwachung: Mail mit
+#     Liste aller offenen Kontakte
+#   - Bei Aktivierung: Warn-Mail, falls Kontakte offen sind
+# Kontakt-Liste (16 Stueck, alle KNX-Binary-Sensoren aus knx.yaml).
+# Anmerkung: Im Original hiessen einige Kontakte in der Mail anders als die
+# Items (z.B. "Kellertreppenfenster" statt "Kellerfenster links"); hier
+# erscheinen die HA-friendly-names.
+
+input_boolean:
+  einbruchdetektion:
+    name: "Einbruchdetektion aktiv"
+
+group:
+  alle_kontakte:
+    name: "Alle Fenster- und Türkontakte"
+    entities:
+      - binary_sensor.haustuer
+      - binary_sensor.eg_burofenster_links
+      - binary_sensor.eg_burofenster_rechts
+      - binary_sensor.eg_wc
+      - binary_sensor.eg_bad
+      - binary_sensor.eg_sz_fenster_links
+      - binary_sensor.eg_sz_fenster_rechts
+      - binary_sensor.eg_sz_tuer
+      - binary_sensor.eg_kueche
+      - binary_sensor.eg_ez_fenster
+      - binary_sensor.eg_ez_tuer
+      - binary_sensor.eg_wz_schiebetuer
+      - binary_sensor.kellerfenster_links
+      - binary_sensor.kellerfenster_rechts
+      - binary_sensor.hobbyraumtuer
+      - binary_sensor.kellertuer
+
+notify:
+  - platform: smtp
+    name: einbruch
+    sender: openhab.kaske@vodafonemail.de
+    recipient:
+      - axel.kaske@nexgo.de
+    server: smtp.vodafonemail.de
+    port: 587
+    starttls: true
+    username: axel.kaske@vodafone.de
+    password: !secret smtp_password
+    sender_name: "Home Assistant"
+
+automation:
+  # openHAB: rule "IntrusionDetection changed" - Mail bei jedem Statuswechsel
+  - id: einbruch_status_mail
+    alias: "Einbruch: Statuswechsel per Mail"
+    trigger:
+      - platform: state
+        entity_id: input_boolean.einbruchdetektion
+    action:
+      - action: notify.einbruch
+        data:
+          title: "IntrusionDetection"
+          message: >
+            IntrusionDetection geändert: {{ states('input_boolean.einbruchdetektion') }}
+
+  # openHAB: rule "IntrusionDetection triggered" - Alarm bei offenem Kontakt
+  # waehrend aktivierter Ueberwachung, Mail listet ALLE offenen Kontakte
+  - id: einbruch_alarm
+    alias: "Einbruch: Alarm bei offenem Kontakt"
+    trigger:
+      - platform: state
+        entity_id: group.alle_kontakte
+        to: "on"
+    condition:
+      - condition: state
+        entity_id: input_boolean.einbruchdetektion
+        state: "on"
+    action:
+      - variables:
+          offen: >
+            {{ expand('group.alle_kontakte')
+               | selectattr('state', 'eq', 'on')
+               | map(attribute='name') | list | join(', ') }}
+      - action: notify.einbruch
+        data:
+          title: "Einbruchalarm"
+          message: >
+            Es wurde ein Einbruch gemeldet! Offene Kontakte: {{ offen }}
+            ({{ expand('group.alle_kontakte')
+                | selectattr('state', 'eq', 'on') | list | length }} Stück)
+
+  # openHAB: rule "IntrusionDetection armed" - Warnung bei Aktivierung
+  - id: einbruch_aktivierungswarnung
+    alias: "Einbruch: Warnung bei Aktivierung mit offenen Kontakten"
+    trigger:
+      - platform: state
+        entity_id: input_boolean.einbruchdetektion
+        to: "on"
+    action:
+      - variables:
+          offen: >
+            {{ expand('group.alle_kontakte')
+               | selectattr('state', 'eq', 'on')
+               | map(attribute='name') | list | join(', ') }}
+      - if:
+          - condition: template
+            value_template: "{{ offen | length > 0 }}"
+        then:
+          - action: notify.einbruch
+            data:
+              title: "Warnung IntrusionDetection"
+              message: >
+                Einbruchdetektion aktiviert, während Kontakte offen sind:
+                {{ offen }}

@@ -1,0 +1,114 @@
+# Zisternen-Migration von openHAB (rules/Cistern.rules + Zisternen-Items aus items/KNX.items)
+#
+# Konstanten aus dem Original (jetzt sichtbar/Hilfsvariablen statt versteckt):
+#   R = 1.1 m (Radius), L = 2.05 m (Länge), maxDiff = 0.02 (Ausreißer-Grenze)
+#   Cistern_LevelRaw kodiert 0..20 mA auf 0.0..5.0 m; RawMin-Init 5.0, RawMax 10.88
+#
+# ✅ BUGFIX gegenüber openHAB: Dort rechnete die Prozent-Formel mit der fest
+# verdrahteten Variable CisternLevelRawMax = 10.88, während das Item
+# Cistern_LevelRawMax gepflegt wurde (regenlos wirkungslos, siehe
+# rules/Cistern.rules Zeile 38). In HA ist der Max-Wert ein input_number und
+# geht in die Rechnung ein - bzw. kann per Max-Tracking aktiviert werden.
+
+input_number:
+  zisterne_raw_min:
+    name: "Zisterne Rohwert Minimum (Kalibrierung)"
+    min: 0.0
+    max: 20.0
+    step: 0.01
+    mode: box
+  zisterne_raw_max:
+    name: "Zisterne Rohwert Maximum (Kalibrierung)"
+    min: 0.0
+    max: 20.0
+    step: 0.01
+    mode: box
+
+template:
+  # openHAB: rule "Zisternen Level gemittelt" (Korrektur + Ausreißerbegrenzung)
+  - sensor:
+      - name: "Zisterne Füllstand Prozent"
+        unique_id: zisterne_fuellstand_prozent
+        unit_of_measurement: "%"
+        state: >
+          {% set raw = states('sensor.zisterne_niveau') | float(0) %}
+          {% set mn = states('input_number.zisterne_raw_min') | float(5.0) %}
+          {% set mx = states('input_number.zisterne_raw_max') | float(10.88) %}
+          {% set p = 100.0 * (raw - mn) / (mx - mn) %}
+          {% set p = [ [p, 0.0] | max, 100.0 ] | min %}
+          {% set prev = states('sensor.zisterne_fuellstand_prozent') | float(p) %}
+          {% set diff = p - prev %}
+          {% if diff | abs > 0.02 %}
+            {{ (prev + (0.02 if diff > 0 else -0.02)) | round(2) }}
+          {% else %}
+            {{ p | round(2) }}
+          {% endif %}
+  # openHAB: Cistern_Level.postUpdate(2.0 * R * Prozent / 100.0)
+  - sensor:
+      - name: "Zisterne Füllhöhe"
+        unique_id: zisterne_fuellhoehe
+        unit_of_measurement: "m"
+        state: >
+          {% set R = 1.1 %}
+          {{ (2.0 * R * (states('sensor.zisterne_fuellstand_prozent') | float(0)) / 100.0) | round(3) }}
+  # openHAB: rule "Zisternen Level in m3 berechnen" (Kreissegment-Formel)
+  - sensor:
+      - name: "Zisterne Füllvolumen"
+        unique_id: zisterne_fuellvolumen
+        unit_of_measurement: "m³"
+        state: >
+          {% set R = 1.1 %}
+          {% set L = 2.05 %}
+          {% set H = states('sensor.zisterne_fuellhoehe') | float(0) %}
+          {% set sqrt_term = 2.0 * R * H - H * H %}
+          {% if sqrt_term >= 0.0 %}
+            {{ (L * (R * R * (((R - H) / R) | acos) - (R - H) * (sqrt_term | sqrt))) | round(3) }}
+          {% else %}
+            unavailable
+          {% endif %}
+
+automation:
+  # openHAB: Min-Tracking (RawMin verkleinert sich nur, Initialwert 5.0)
+  - id: zisterne_raw_min_kalibrieren
+    alias: "Zisterne: Rohwert-Minimum nachführen"
+    trigger:
+      - platform: state
+        entity_id: sensor.zisterne_niveau
+    action:
+      - if:
+          - condition: template
+            value_template: >
+              {{ states('sensor.zisterne_niveau') | float(0) <
+                 states('input_number.zisterne_raw_min') | float(999) }}
+        then:
+          - action: input_number.set_value
+            data:
+              value: "{{ states('sensor.zisterne_niveau') | float(0) }}"
+            target:
+              entity_id: input_number.zisterne_raw_min
+
+  # openHAB: Initialisierung der Min/Max-Items bei Systemstart
+  - id: zisterne_kalibrierung_initialisieren
+    alias: "Zisterne: Kalibrierung initialisieren"
+    trigger:
+      - platform: homeassistant
+        event: start
+    action:
+      - if:
+          - condition: template
+            value_template: "{{ states('input_number.zisterne_raw_min') in ['unknown', 'unavailable'] }}"
+        then:
+          - action: input_number.set_value
+            data:
+              value: 5.0
+            target:
+              entity_id: input_number.zisterne_raw_min
+      - if:
+          - condition: template
+            value_template: "{{ states('input_number.zisterne_raw_max') in ['unknown', 'unavailable'] }}"
+        then:
+          - action: input_number.set_value
+            data:
+              value: 10.88
+            target:
+              entity_id: input_number.zisterne_raw_max

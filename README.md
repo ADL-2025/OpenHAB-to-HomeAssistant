@@ -17,7 +17,9 @@ Dokument, damit nachvollziehbar ist, was wie umgesetzt wurde.
 | Automations: Simulation | ✅ migriert | `packages/simulation.yaml` + `docs/simulation-migration.md` – Bewohnt-Simulation (input_boolean, 8 Automations, Zufallszeiten 1:1), ShutterOpen/Close als Scripts (Positionen gespiegelt), Gruppen Lichter/Steckdosen/Rollläden |
 | Automations: Beschattung | ✅ migriert | `packages/beschattung.yaml` + `docs/beschattung-migration.md` – Sonnenschutz Dachfenster (Elevation/Azimuth/Sonnenuntergang), Hitzesicherung EG 9:30–17:30; GA-Sequenzen 1:1, verdrahtete Dachfenster-Kommentare dokumentiert |
 | Automations: Shutter | ✅ migriert | `docs/shutter-migration.md` – ShuttersOpen/Close waren virtuelle Taster ohne Channel; Funktionen sind die bereits migrierten Scripts `shutter_open`/`shutter_close`, kein eigenes Paket nötig |
-| Automations: Rest | ⬜ offen | Zisterne (2), Alarm (3), House (24) |
+| Automations: Zisterne | ✅ migriert | `packages/zisterne.yaml` + `docs/zisterne-alarm-migration.md` – 3 Template-Sensoren (Prozent mit ±0,02-Ausreißerbegrenzung, Füllhöhe, Volumen), Kalibrierung als Input-Numbers; **Bugfix**: RawMax-Item statt fixer Variable |
+| Automations: Alarm | ✅ migriert | `packages/einbruch.yaml` + `docs/zisterne-alarm-migration.md` – 3 Automations 1:1, Kontakt-Gruppe (16), SMTP-Benachrichtigung via `notify.einbruch` (`!secret smtp_password`) |
+| Automations: Rest | ⬜ offen | House (24) |
 | Wetter (OpenWeatherMap) | ⬜ offen | offizielle HA-Integration, API-Key im UI eintragen (alten Key rotieren!) |
 | sonnen-Batterie | ⬜ offen | offizielle HA-Integration |
 | Astro/Sonne | ⬜ offen | HA-`sun`-Integration (+ `ephemeris` für Tageszeiten) |

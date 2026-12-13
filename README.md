@@ -19,7 +19,7 @@ Dokument, damit nachvollziehbar ist, was wie umgesetzt wurde.
 | Automations: Shutter | ✅ migriert | `docs/shutter-migration.md` – ShuttersOpen/Close waren virtuelle Taster ohne Channel; Funktionen sind die bereits migrierten Scripts `shutter_open`/`shutter_close`, kein eigenes Paket nötig |
 | Automations: Zisterne | ✅ migriert | `packages/zisterne.yaml` + `docs/zisterne-alarm-migration.md` – 3 Template-Sensoren (Prozent mit ±0,02-Ausreißerbegrenzung, Füllhöhe, Volumen), Kalibrierung als Input-Numbers; **Bugfix**: RawMax-Item statt fixer Variable |
 | Automations: Alarm | ✅ migriert | `packages/einbruch.yaml` + `docs/zisterne-alarm-migration.md` – 3 Automations 1:1, Kontakt-Gruppe (16), SMTP-Benachrichtigung via `notify.einbruch` (`!secret smtp_password`) |
-| Automations: Rest | ⬜ offen | House (24) |
+| Automations: House | ✅ migriert | `packages/house.yaml` + `docs/house-migration.md` – DarkBright als input_boolean, Dunstabzugshaube-Watchdog, Adventslicht, Garage-Impulse, Start-Mail; 2 Rules bereits in Beschattung, 1 Rule im Original deaktiviert, Mond-Auf/Untergang offen |
 | Wetter (OpenWeatherMap) | ⬜ offen | offizielle HA-Integration, API-Key im UI eintragen (alten Key rotieren!) |
 | sonnen-Batterie | ⬜ offen | offizielle HA-Integration |
 | Astro/Sonne | ⬜ offen | HA-`sun`-Integration (+ `ephemeris` für Tageszeiten) |

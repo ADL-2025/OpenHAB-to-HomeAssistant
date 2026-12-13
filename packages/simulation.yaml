@@ -1,0 +1,470 @@
+# Simulation-Migration von openHAB (rules/Simulation.rules + scripts/ShutterOpen/ShutterClose)
+#
+# Anwesenheitssimulation über input_boolean.lebenssimulation (openHAB: LifeSimulation).
+# Alle Zufallszeiten wie im Original (openHAB: createTimer mit Zufallsminuten).
+#
+# ⚠️ Platzhalter: light.PLATZHALTER_* = Homematic-Aktoren (CCU-Integration);
+#    KNX-Entity-IDs aus packages/knx.yaml (slugifizierte Namen).
+#
+# Rolladen-Positionen: openHAB-Skala 100 % = zu, HA 100 % = offen ->
+# alle Werte gespiegelt (openHAB 80 -> HA 20). Gilt unter der Annahme, dass
+# die KNX-Cover ohne invert_position korrekt stehen (siehe README, Punkt 4).
+
+input_boolean:
+  lebenssimulation:
+    name: "Bewohnt-Simulation"
+    icon: mdi:home-switch
+
+group:
+  # openHAB: gLights (alle KNX-Lichter + 2 Homematic-Garagelampen)
+  alle_lichter:
+    name: "Alle Lichter"
+    entities:
+      - light.dg_alle_lampen
+      - light.dg_bad_decke
+      - light.dg_bad_wand
+      - light.dg_nils_decke
+      - light.dg_gaste_decke
+      - light.dg_lucie_decke
+      - light.dg_amelie_decke
+      - light.dg_galerie_decke
+      - light.dg_galerie_wand
+      - light.treppe_ins_dach
+      - light.alle_lampen
+      - light.eg_buro_decke_1
+      - light.eg_buro_decke_2
+      - light.eg_wc_wand
+      - light.eg_bad_decke
+      - light.eg_bad_wand
+      - light.eg_sz_decke
+      - light.eg_sz_wand
+      - light.eg_sz_schrank
+      - light.eg_kuche_theke
+      - light.eg_kuche_decke
+      - light.eg_ez_tisch
+      - light.eg_wz_decke_1
+      - light.eg_wz_decke_2
+      - light.eg_flur_decke
+      - light.treppe_in_den_keller
+      - light.garage
+      - light.terrasse
+      - light.haustuer
+      - light.balkon
+      - light.nord
+      - light.PLATZHALTER_garage_light
+      - light.PLATZHALTER_garage_advent_light
+  # openHAB: gSockets
+  alle_steckdosen:
+    name: "Alle Steckdosen"
+    entities:
+      - switch.PLATZHALTER_funk_steckdose_1
+      - switch.PLATZHALTER_funk_steckdose_2
+      - switch.wz_steckdosen_nord
+      - switch.wz_steckdosen_sud
+      - switch.dunstabzughaube
+      - switch.galerie_steckdosen
+      - switch.nils_steckdosen
+      - switch.gaste_steckdosen
+      - switch.lucie_steckdosen
+      - switch.amelie_steckdosen
+      - switch.steckdose_terrasse
+  # openHAB: gShutters
+  alle_rolllaeden:
+    name: "Alle Rollläden"
+    entities:
+      - cover.alle_rolllaeden
+      - cover.rollladen_buro
+      - cover.rollladen_wc
+      - cover.rollladen_bad
+      - cover.rollladen_sz_fenster
+      - cover.rollladen_sz_tur
+      - cover.rollladen_kuche
+      - cover.rollladen_ez_ost
+      - cover.rollladen_ez_sud
+      - cover.rollladen_ez_tur
+      - cover.ez_markise
+      - cover.rollladen_wz_tur
+      - cover.rollladen_wz_sud
+      - cover.rollladen_wz_west
+      - cover.wz_markise
+      - cover.rollladen_dachfenster
+      - cover.dachfenster
+
+script:
+  # openHAB: ShutterOpen.script (erst UP, dann individuelle Positionen;
+  # openHAB-% gespiegelt zu HA-%)
+  shutter_open:
+    alias: "Rollläden: Öffnen auf Standard-Positionen"
+    mode: single
+    sequence:
+      - action: cover.open_cover
+        target:
+          entity_id: group.alle_rolllaeden
+      - action: cover.set_cover_position
+        data:
+          position: 20   # openHAB 80
+        target:
+          entity_id: cover.rollladen_buro
+      - action: cover.set_cover_position
+        data:
+          position: 23   # openHAB 77
+        target:
+          entity_id: cover.rollladen_wc
+      - action: cover.set_cover_position
+        data:
+          position: 23   # openHAB 77
+        target:
+          entity_id: cover.rollladen_bad
+      - action: cover.set_cover_position
+        data:
+          position: 6    # openHAB 94
+        target:
+          entity_id: cover.rollladen_sz_fenster
+      - action: cover.set_cover_position
+        data:
+          position: 15   # openHAB 85
+        target:
+          entity_id: cover.rollladen_sz_tur
+      - action: cover.set_cover_position
+        data:
+          position: 23   # openHAB 77
+        target:
+          entity_id: cover.rollladen_kuche
+      - action: cover.set_cover_position
+        data:
+          position: 20   # openHAB 80
+        target:
+          entity_id: cover.rollladen_ez_ost
+      - action: cover.set_cover_position
+        data:
+          position: 20   # openHAB 80
+        target:
+          entity_id: cover.rollladen_ez_sud
+      - action: cover.set_cover_position
+        data:
+          position: 15   # openHAB 85
+        target:
+          entity_id: cover.rollladen_ez_tur
+      - action: cover.set_cover_position
+        data:
+          position: 15   # openHAB 85
+        target:
+          entity_id: cover.rollladen_wz_tur
+      - action: cover.set_cover_position
+        data:
+          position: 15   # openHAB 85
+        target:
+          entity_id: cover.rollladen_wz_sud
+      - action: cover.set_cover_position
+        data:
+          position: 30   # openHAB 70
+        target:
+          entity_id: cover.rollladen_wz_west
+
+  # openHAB: ShutterClose.script (nur Standard-Positionen, kein DOWN)
+  shutter_close:
+    alias: "Rollläden: Schließen auf Standard-Positionen"
+    mode: single
+    sequence:
+      - action: cover.set_cover_position
+        data:
+          position: 20   # openHAB 80
+        target:
+          entity_id: cover.rollladen_buro
+      - action: cover.set_cover_position
+        data:
+          position: 23   # openHAB 77
+        target:
+          entity_id: cover.rollladen_wc
+      - action: cover.set_cover_position
+        data:
+          position: 23   # openHAB 77
+        target:
+          entity_id: cover.rollladen_bad
+      - action: cover.set_cover_position
+        data:
+          position: 6    # openHAB 94
+        target:
+          entity_id: cover.rollladen_sz_fenster
+      - action: cover.set_cover_position
+        data:
+          position: 15   # openHAB 85
+        target:
+          entity_id: cover.rollladen_sz_tur
+      - action: cover.set_cover_position
+        data:
+          position: 23   # openHAB 77
+        target:
+          entity_id: cover.rollladen_kuche
+      - action: cover.set_cover_position
+        data:
+          position: 20   # openHAB 80
+        target:
+          entity_id: cover.rollladen_ez_ost
+      - action: cover.set_cover_position
+        data:
+          position: 20   # openHAB 80
+        target:
+          entity_id: cover.rollladen_ez_sud
+      - action: cover.set_cover_position
+        data:
+          position: 15   # openHAB 85
+        target:
+          entity_id: cover.rollladen_ez_tur
+      - action: cover.set_cover_position
+        data:
+          position: 15   # openHAB 85
+        target:
+          entity_id: cover.rollladen_wz_tur
+      - action: cover.set_cover_position
+        data:
+          position: 15   # openHAB 85
+        target:
+          entity_id: cover.rollladen_wz_sud
+      - action: cover.set_cover_position
+        data:
+          position: 30   # openHAB 70
+        target:
+          entity_id: cover.rollladen_wz_west
+
+  # openHAB: rule "Bewohnt Simulation morgens aufstehen (Woche)"
+  # Bad: Start 1-3 min, Dauer 5-10 min | Galerie: Start 1-11, Dauer 5-15 |
+  # Küche: Start 2-7, Dauer 5-50 (alle parallel)
+  simulation_morgens_woche:
+    alias: "Simulation: Morgens aufstehen (Woche)"
+    mode: single
+    sequence:
+      - parallel:
+          - sequence:
+              - delay: "{{ (range(60, 181) | random) }}"
+              - action: light.turn_on
+                target:
+                  entity_id: light.eg_bad_wand
+              - delay: "{{ (range(300, 601) | random) }}"
+              - action: light.turn_off
+                target:
+                  entity_id: light.eg_bad_wand
+          - sequence:
+              - delay: "{{ (range(60, 661) | random) }}"
+              - action: light.turn_on
+                target:
+                  entity_id: light.dg_galerie_decke
+              - delay: "{{ (range(300, 901) | random) }}"
+              - action: light.turn_off
+                target:
+                  entity_id: light.dg_galerie_decke
+          - sequence:
+              - delay: "{{ (range(120, 421) | random) }}"
+              - action: light.turn_on
+                target:
+                  entity_id: light.eg_kuche_theke
+              - delay: "{{ (range(300, 3001) | random) }}"
+              - action: light.turn_off
+                target:
+                  entity_id: light.eg_kuche_theke
+
+  # openHAB: rule "Bewohnt Simulation morgens aufstehen (Wochenende)"
+  # Bad: Start 1-6, Dauer 5-15 | Galerie: Start 5-15, Dauer 5-20 |
+  # Küche: Start 5-15, Dauer 5-50
+  simulation_morgens_wochenende:
+    alias: "Simulation: Morgens aufstehen (Wochenende)"
+    mode: single
+    sequence:
+      - parallel:
+          - sequence:
+              - delay: "{{ (range(60, 361) | random) }}"
+              - action: light.turn_on
+                target:
+                  entity_id: light.eg_bad_wand
+              - delay: "{{ (range(300, 901) | random) }}"
+              - action: light.turn_off
+                target:
+                  entity_id: light.eg_bad_wand
+          - sequence:
+              - delay: "{{ (range(300, 901) | random) }}"
+              - action: light.turn_on
+                target:
+                  entity_id: light.dg_galerie_decke
+              - delay: "{{ (range(300, 1201) | random) }}"
+              - action: light.turn_off
+                target:
+                  entity_id: light.dg_galerie_decke
+          - sequence:
+              - delay: "{{ (range(300, 901) | random) }}"
+              - action: light.turn_on
+                target:
+                  entity_id: light.eg_kuche_theke
+              - delay: "{{ (range(300, 3001) | random) }}"
+              - action: light.turn_off
+                target:
+                  entity_id: light.eg_kuche_theke
+
+  # openHAB: rule "Bewohnt Simulation Gute-Nacht (Einschalten ab 18h00)"
+  # Bad an nach 60-65 min, Galerie an nach 5-15, Küche an nach 5-15
+  # (kein Abschalten hier - das übernimmt die 22-Uhr-Regel)
+  simulation_gutenacht_einschalten:
+    alias: "Simulation: Gute-Nacht Lichter einschalten"
+    mode: single
+    sequence:
+      - parallel:
+          - sequence:
+              - delay: "{{ (range(3600, 3901) | random) }}"
+              - action: light.turn_on
+                target:
+                  entity_id: light.eg_bad_wand
+          - sequence:
+              - delay: "{{ (range(300, 901) | random) }}"
+              - action: light.turn_on
+                target:
+                  entity_id: light.dg_galerie_decke
+          - sequence:
+              - delay: "{{ (range(300, 901) | random) }}"
+              - action: light.turn_on
+                target:
+                  entity_id: light.eg_kuche_theke
+
+automation:
+  # openHAB: rule "Bewohnt Simulation ON/OFF"
+  # (openHAB rief nur HeatingAUTO/HeatingReduced auf - OG/EG; UG bleibt unberührt)
+  - id: simulation_modus
+    alias: "Simulation: Heizung mit umschalten"
+    trigger:
+      - platform: state
+        entity_id: input_boolean.lebenssimulation
+    action:
+      - choose:
+          - conditions:
+              - condition: state
+                entity_id: input_boolean.lebenssimulation
+                state: 'on'
+            sequence:
+              - action: script.turn_on
+                target:
+                  entity_id: script.heizung_auto
+        default:
+          - action: script.turn_on
+            target:
+              entity_id: script.heizung_reduziert_og
+
+  # openHAB: rule "Bewohnt Simulation morgens aufstehen (Woche)"
+  - id: simulation_morgens_woche
+    alias: "Simulation: Morgens (Mo-Fr)"
+    trigger:
+      - platform: time
+        at: '06:00:00'
+    condition:
+      - condition: state
+        entity_id: input_boolean.lebenssimulation
+        state: 'on'
+      - condition: weekday
+        weekdays: [mon, tue, wed, thu, fri]
+    action:
+      - action: script.turn_on
+        target:
+          entity_id: script.simulation_morgens_woche
+
+  # openHAB: rule "Bewohnt Simulation morgens aufstehen (Wochenende)"
+  - id: simulation_morgens_wochenende
+    alias: "Simulation: Morgens (Sa/So)"
+    trigger:
+      - platform: time
+        at: '08:30:00'
+    condition:
+      - condition: state
+        entity_id: input_boolean.lebenssimulation
+        state: 'on'
+      - condition: weekday
+        weekdays: [sat, sun]
+    action:
+      - action: script.turn_on
+        target:
+          entity_id: script.simulation_morgens_wochenende
+
+  # openHAB: rule "Bewohnt Simulation Gute-Nacht (Einschalten ab 18h00)"
+  - id: simulation_gutenacht_einschalten
+    alias: "Simulation: Gute-Nacht einschalten"
+    trigger:
+      - platform: time
+        at: '18:00:00'
+    condition:
+      - condition: state
+        entity_id: input_boolean.lebenssimulation
+        state: 'on'
+    action:
+      - action: script.turn_on
+        target:
+          entity_id: script.simulation_gutenacht_einschalten
+
+  # openHAB: rule "Bewohnt Simulation Gute-Nacht (Ausschalten 22h01-22h31)"
+  - id: simulation_gutenacht_ausschalten
+    alias: "Simulation: Alles aus (Gute Nacht)"
+    trigger:
+      - platform: time
+        at: '22:00:00'
+    condition:
+      - condition: state
+        entity_id: input_boolean.lebenssimulation
+        state: 'on'
+    action:
+      - delay: "{{ (range(60, 1861) | random) }}"
+      - action: light.turn_off
+        target:
+          entity_id: group.alle_lichter
+      - action: switch.turn_off
+        target:
+          entity_id: group.alle_steckdosen
+
+  # openHAB: rule "Bewohnt Simulation morgens Rollläden (Woche)"
+  - id: simulation_rollo_morgens_woche
+    alias: "Simulation: Rollläden morgens (Mo-Fr)"
+    trigger:
+      - platform: time
+        at: '06:00:00'
+    condition:
+      - condition: state
+        entity_id: input_boolean.lebenssimulation
+        state: 'on'
+      - condition: weekday
+        weekdays: [mon, tue, wed, thu, fri]
+    action:
+      - delay: "{{ (range(600, 1801) | random) }}"
+      - action: script.turn_on
+        target:
+          entity_id: script.shutter_open
+
+  # openHAB: rule "Bewohnt Simulation morgens Rollläden (Wochenende)"
+  - id: simulation_rollo_morgens_wochenende
+    alias: "Simulation: Rollläden morgens (Sa/So)"
+    trigger:
+      - platform: time
+        at: '08:30:00'
+    condition:
+      - condition: state
+        entity_id: input_boolean.lebenssimulation
+        state: 'on'
+      - condition: weekday
+        weekdays: [sat, sun]
+    action:
+      - delay: "{{ (range(600, 1801) | random) }}"
+      - action: script.turn_on
+        target:
+          entity_id: script.shutter_open
+
+  # openHAB: rule "Bewohnt Simulation abends"
+  # (22 Uhr ODER Sonnenuntergang, wie openHAB Sunset_Event)
+  - id: simulation_rollo_abends
+    alias: "Simulation: Rollläden abends"
+    trigger:
+      - platform: time
+        at: '22:00:00'
+      - platform: sun
+        event: sunset
+    condition:
+      - condition: state
+        entity_id: input_boolean.lebenssimulation
+        state: 'on'
+    action:
+      - delay: "{{ (range(60, 661) | random) }}"
+      - action: script.turn_on
+        target:
+          entity_id: script.shutter_close

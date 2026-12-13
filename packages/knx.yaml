@@ -96,14 +96,14 @@ knx:
         - "0/0/1"
         - "0/0/3"
     # openHAB: Light_EG_Buero_Decke1  [ ga = "<1/1/0+0/0/1+0/0/3" ]
-    - name: "EG Büro Decke"
+    - name: "EG Büro Decke 1"
       address: "1/1/0"
       state_address:
         - "1/1/0"
         - "0/0/1"
         - "0/0/3"
     # openHAB: Light_EG_Buero_Decke2  [ ga = "<1/1/1+0/0/1+0/0/3" ]
-    - name: "EG Büro Decke"
+    - name: "EG Büro Decke 2"
       address: "1/1/1"
       state_address:
         - "1/1/1"

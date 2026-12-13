@@ -11,7 +11,7 @@ Dokument, damit nachvollziehbar ist, was wie umgesetzt wurde.
 | KNX | ✅ migriert | `packages/knx.yaml` – 46 Lichter, 17 Rollläden/Dachfenster, 30 Kontakte, 1 Sensor (Zisterne), Gruppenadressen unverändert |
 | Homematic | ✅ migriert | `docs/homematic-migration.md` (43 Geräte, Zuordnungstabelle) + `packages/homematic.yaml` (Helfer-Vorlage) |
 | Automations: Heizung | ✅ migriert | `packages/heizung.yaml` – 7 Scripts (Auto/Boost/Aus/Reduziert, OG/UG), 2 Automations (Büro-Nacht, Start); 20 Soll/Ist-Anzeige-Rules entfallen (climate-Entities); Fenster-auf-Reduktion folgt im Schritt Fenster |
-| Automations: Fenster | ⬜ offen | 17 Rules inkl. Fenster-auf-Heizungsreduktion |
+| Automations: Fenster | ✅ migriert | `packages/fenster.yaml` – 17 Automations (1:1 zu den 17 Rules): Kontakt offen → 4,5 °C manuell, zu → 17 °C + Auto. Schließt die Heizungslogik ab |
 | Automations: Rest | ⬜ offen | Wetter (19), SolarBatterie (16), Simulation (8), Beschattung (5), Shutter (3), Zisterne (2), Alarm (3), WeatherStation (2), House (24) |
 | Wetter (OpenWeatherMap) | ⬜ offen | offizielle HA-Integration, API-Key im UI eintragen (alten Key rotieren!) |
 | sonnen-Batterie | ⬜ offen | offizielle HA-Integration |

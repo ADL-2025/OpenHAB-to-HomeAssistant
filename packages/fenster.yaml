@@ -1,0 +1,707 @@
+# Fenster-Migration von openHAB (rules/Window.rules)
+#
+# ⚠️ ENTITY-IDS: Platzhalter wie beim Heizungspaket:
+#   - binary_sensor.PLATZHALTER_* = Homematic-Kontakte (IDs von der CCU-Integration)
+#   - binary_sensor.* ohne PLATZHALTER = KNX-Kontakte aus packages/knx.yaml
+#     (ID = slugifizierter Entity-Name, z. B. "EG Bürofenster links" →
+#     binary_sensor.eg_burofenster_links – nach Aktivierung des KNX-Pakets prüfen)
+#   - cover.dachfenster = KNX-Dachfenster aus packages/knx.yaml
+#
+# Alle 17 openHAB-Rules haben dasselbe Muster und wurden 1:1 übernommen
+# (eine Automation pro Rule):
+#   Kontakt offen  → Thermostat aus Auto, manuell 4,5 °C (Frostschutz)
+#   alle geschlossen → manuell 17,0 °C, danach zurück in Auto
+# Die Keller-Kontakte (Hobbyraum, Keller, Kellerfenster) haben keine
+# Thermostate und brauchen daher keine Automation.
+
+automation:
+  # openHAB: rule "DG Bad If window open then stop heating"
+  - id: fenster_heizung_dg_bad
+    alias: "Fenster: DG Bad → Heizung stoppen"
+    trigger:
+      - platform: state
+        entity_id:
+          - binary_sensor.PLATZHALTER_dg_bad_fenster
+    action:
+      - choose:
+          # offen → Auto aus, manuell 4,5 °C
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.PLATZHALTER_dg_bad_fenster
+                state: "on"
+            sequence:
+              - action: climate.set_temperature
+                data:
+                  temperature: 4.5
+                  hvac_mode: heat
+                target:
+                  entity_id:
+                    - climate.heizung_dg_bad
+        # geschlossen → manuell 17 °C, dann Auto
+        default:
+          - action: climate.set_temperature
+            data:
+              temperature: 17.0
+              hvac_mode: heat
+            target:
+              entity_id:
+                - climate.heizung_dg_bad
+          - action: climate.set_hvac_mode
+            data:
+              hvac_mode: auto
+            target:
+              entity_id:
+                - climate.heizung_dg_bad
+
+  # openHAB: rule "DG Galerie (Dachfenster) If window open then stop heating"
+  - id: fenster_heizung_dg_galerie
+    alias: "Fenster: DG Galerie (Dachfenster) → Heizung stoppen"
+    trigger:
+      - platform: state
+        entity_id:
+          - cover.dachfenster
+    action:
+      - choose:
+          # offen → Auto aus, manuell 4,5 °C
+          - conditions:
+              - condition: state
+                entity_id: cover.dachfenster
+                state: "open"
+            sequence:
+              - action: climate.set_temperature
+                data:
+                  temperature: 4.5
+                  hvac_mode: heat
+                target:
+                  entity_id:
+                    - climate.heizung_dg_galerie
+        # geschlossen → manuell 17 °C, dann Auto
+        default:
+          - action: climate.set_temperature
+            data:
+              temperature: 17.0
+              hvac_mode: heat
+            target:
+              entity_id:
+                - climate.heizung_dg_galerie
+          - action: climate.set_hvac_mode
+            data:
+              hvac_mode: auto
+            target:
+              entity_id:
+                - climate.heizung_dg_galerie
+
+  # openHAB: rule "DG Gästezimmer If window open then stop heating"
+  - id: fenster_heizung_dg_gz
+    alias: "Fenster: DG Gästezimmer → Heizung stoppen"
+    trigger:
+      - platform: state
+        entity_id:
+          - binary_sensor.dg_gastezimmer
+    action:
+      - choose:
+          # offen → Auto aus, manuell 4,5 °C
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.dg_gastezimmer
+                state: "on"
+            sequence:
+              - action: climate.set_temperature
+                data:
+                  temperature: 4.5
+                  hvac_mode: heat
+                target:
+                  entity_id:
+                    - climate.heizung_dg_gz
+        # geschlossen → manuell 17 °C, dann Auto
+        default:
+          - action: climate.set_temperature
+            data:
+              temperature: 17.0
+              hvac_mode: heat
+            target:
+              entity_id:
+                - climate.heizung_dg_gz
+          - action: climate.set_hvac_mode
+            data:
+              hvac_mode: auto
+            target:
+              entity_id:
+                - climate.heizung_dg_gz
+
+  # openHAB: rule "DG Nils If window open then stop heating"
+  - id: fenster_heizung_dg_nozimmer
+    alias: "Fenster: DG Nils → Heizung stoppen"
+    trigger:
+      - platform: state
+        entity_id:
+          - binary_sensor.PLATZHALTER_dg_no_fenster_ost
+    action:
+      - choose:
+          # offen → Auto aus, manuell 4,5 °C
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.PLATZHALTER_dg_no_fenster_ost
+                state: "on"
+            sequence:
+              - action: climate.set_temperature
+                data:
+                  temperature: 4.5
+                  hvac_mode: heat
+                target:
+                  entity_id:
+                    - climate.heizung_dg_nozimmer
+        # geschlossen → manuell 17 °C, dann Auto
+        default:
+          - action: climate.set_temperature
+            data:
+              temperature: 17.0
+              hvac_mode: heat
+            target:
+              entity_id:
+                - climate.heizung_dg_nozimmer
+          - action: climate.set_hvac_mode
+            data:
+              hvac_mode: auto
+            target:
+              entity_id:
+                - climate.heizung_dg_nozimmer
+
+  # openHAB: rule "DG Lucie If window open then stop heating"
+  - id: fenster_heizung_dg_sozimmer
+    alias: "Fenster: DG Lucie → Heizung stoppen"
+    trigger:
+      - platform: state
+        entity_id:
+          - binary_sensor.dg_zimmer_lucie
+    action:
+      - choose:
+          # offen → Auto aus, manuell 4,5 °C
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.dg_zimmer_lucie
+                state: "on"
+            sequence:
+              - action: climate.set_temperature
+                data:
+                  temperature: 4.5
+                  hvac_mode: heat
+                target:
+                  entity_id:
+                    - climate.heizung_dg_sozimmer
+        # geschlossen → manuell 17 °C, dann Auto
+        default:
+          - action: climate.set_temperature
+            data:
+              temperature: 17.0
+              hvac_mode: heat
+            target:
+              entity_id:
+                - climate.heizung_dg_sozimmer
+          - action: climate.set_hvac_mode
+            data:
+              hvac_mode: auto
+            target:
+              entity_id:
+                - climate.heizung_dg_sozimmer
+
+  # openHAB: rule "DG Amélie If window open then stop heating"
+  - id: fenster_heizung_dg_swzimmer
+    alias: "Fenster: DG Amélie → Heizung stoppen"
+    trigger:
+      - platform: state
+        entity_id:
+          - binary_sensor.dg_zimmer_amelie
+    action:
+      - choose:
+          # offen → Auto aus, manuell 4,5 °C
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.dg_zimmer_amelie
+                state: "on"
+            sequence:
+              - action: climate.set_temperature
+                data:
+                  temperature: 4.5
+                  hvac_mode: heat
+                target:
+                  entity_id:
+                    - climate.heizung_dg_swzimmer
+        # geschlossen → manuell 17 °C, dann Auto
+        default:
+          - action: climate.set_temperature
+            data:
+              temperature: 17.0
+              hvac_mode: heat
+            target:
+              entity_id:
+                - climate.heizung_dg_swzimmer
+          - action: climate.set_hvac_mode
+            data:
+              hvac_mode: auto
+            target:
+              entity_id:
+                - climate.heizung_dg_swzimmer
+
+  # openHAB: rule "EG Flur (Haustür) If window open then stop heating"
+  - id: fenster_heizung_eg_flur
+    alias: "Fenster: EG Flur (Haustür) → Heizung stoppen"
+    trigger:
+      - platform: state
+        entity_id:
+          - binary_sensor.haustuer
+    action:
+      - choose:
+          # offen → Auto aus, manuell 4,5 °C
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.haustuer
+                state: "on"
+            sequence:
+              - action: climate.set_temperature
+                data:
+                  temperature: 4.5
+                  hvac_mode: heat
+                target:
+                  entity_id:
+                    - climate.heizung_eg_flur
+        # geschlossen → manuell 17 °C, dann Auto
+        default:
+          - action: climate.set_temperature
+            data:
+              temperature: 17.0
+              hvac_mode: heat
+            target:
+              entity_id:
+                - climate.heizung_eg_flur
+          - action: climate.set_hvac_mode
+            data:
+              hvac_mode: auto
+            target:
+              entity_id:
+                - climate.heizung_eg_flur
+
+  # openHAB: rule "EG Büro If window open then stop heating"
+  - id: fenster_heizung_eg_buero
+    alias: "Fenster: EG Büro → Heizung stoppen"
+    trigger:
+      - platform: state
+        entity_id:
+          - binary_sensor.eg_burofenster_links
+          - binary_sensor.eg_burofenster_rechts
+    action:
+      - choose:
+          # offen → Auto aus, manuell 4,5 °C
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.eg_burofenster_links
+                state: "on"
+              - condition: state
+                entity_id: binary_sensor.eg_burofenster_rechts
+                state: "on"
+            sequence:
+              - action: climate.set_temperature
+                data:
+                  temperature: 4.5
+                  hvac_mode: heat
+                target:
+                  entity_id:
+                    - climate.heizung_eg_buero
+        # geschlossen → manuell 17 °C, dann Auto
+        default:
+          - action: climate.set_temperature
+            data:
+              temperature: 17.0
+              hvac_mode: heat
+            target:
+              entity_id:
+                - climate.heizung_eg_buero
+          - action: climate.set_hvac_mode
+            data:
+              hvac_mode: auto
+            target:
+              entity_id:
+                - climate.heizung_eg_buero
+
+  # openHAB: rule "EG WC If window open then stop heating"
+  - id: fenster_heizung_eg_wc
+    alias: "Fenster: EG WC → Heizung stoppen"
+    trigger:
+      - platform: state
+        entity_id:
+          - binary_sensor.eg_wc
+    action:
+      - choose:
+          # offen → Auto aus, manuell 4,5 °C
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.eg_wc
+                state: "on"
+            sequence:
+              - action: climate.set_temperature
+                data:
+                  temperature: 4.5
+                  hvac_mode: heat
+                target:
+                  entity_id:
+                    - climate.heizung_eg_wc
+        # geschlossen → manuell 17 °C, dann Auto
+        default:
+          - action: climate.set_temperature
+            data:
+              temperature: 17.0
+              hvac_mode: heat
+            target:
+              entity_id:
+                - climate.heizung_eg_wc
+          - action: climate.set_hvac_mode
+            data:
+              hvac_mode: auto
+            target:
+              entity_id:
+                - climate.heizung_eg_wc
+
+  # openHAB: rule "EG Bad If window open then stop heating"
+  - id: fenster_heizung_eg_bad
+    alias: "Fenster: EG Bad → Heizung stoppen"
+    trigger:
+      - platform: state
+        entity_id:
+          - binary_sensor.eg_bad
+    action:
+      - choose:
+          # offen → Auto aus, manuell 4,5 °C
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.eg_bad
+                state: "on"
+            sequence:
+              - action: climate.set_temperature
+                data:
+                  temperature: 4.5
+                  hvac_mode: heat
+                target:
+                  entity_id:
+                    - climate.heizung_eg_bad
+        # geschlossen → manuell 17 °C, dann Auto
+        default:
+          - action: climate.set_temperature
+            data:
+              temperature: 17.0
+              hvac_mode: heat
+            target:
+              entity_id:
+                - climate.heizung_eg_bad
+          - action: climate.set_hvac_mode
+            data:
+              hvac_mode: auto
+            target:
+              entity_id:
+                - climate.heizung_eg_bad
+
+  # openHAB: rule "EG SZ If window open then stop heating"
+  - id: fenster_heizung_eg_sz
+    alias: "Fenster: EG SZ → Heizung stoppen"
+    trigger:
+      - platform: state
+        entity_id:
+          - binary_sensor.eg_sz_fenster_links
+          - binary_sensor.eg_sz_fenster_rechts
+          - binary_sensor.eg_sz_tuer
+    action:
+      - choose:
+          # offen → Auto aus, manuell 4,5 °C
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.eg_sz_fenster_links
+                state: "on"
+              - condition: state
+                entity_id: binary_sensor.eg_sz_fenster_rechts
+                state: "on"
+              - condition: state
+                entity_id: binary_sensor.eg_sz_tuer
+                state: "on"
+            sequence:
+              - action: climate.set_temperature
+                data:
+                  temperature: 4.5
+                  hvac_mode: heat
+                target:
+                  entity_id:
+                    - climate.heizung_eg_sz
+        # geschlossen → manuell 17 °C, dann Auto
+        default:
+          - action: climate.set_temperature
+            data:
+              temperature: 17.0
+              hvac_mode: heat
+            target:
+              entity_id:
+                - climate.heizung_eg_sz
+          - action: climate.set_hvac_mode
+            data:
+              hvac_mode: auto
+            target:
+              entity_id:
+                - climate.heizung_eg_sz
+
+  # openHAB: rule "EG Küche/EZ/WZ If window open then stop heating"
+  - id: fenster_heizung_eg_kueche_ez_wz
+    alias: "Fenster: EG Küche/EZ/WZ → Heizung stoppen"
+    trigger:
+      - platform: state
+        entity_id:
+          - binary_sensor.eg_kueche
+          - binary_sensor.eg_ez_fenster
+          - binary_sensor.eg_ez_tuer
+          - binary_sensor.eg_wz_schiebetuer
+    action:
+      - choose:
+          # offen → Auto aus, manuell 4,5 °C
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.eg_kueche
+                state: "on"
+              - condition: state
+                entity_id: binary_sensor.eg_ez_fenster
+                state: "on"
+              - condition: state
+                entity_id: binary_sensor.eg_ez_tuer
+                state: "on"
+              - condition: state
+                entity_id: binary_sensor.eg_wz_schiebetuer
+                state: "on"
+            sequence:
+              - action: climate.set_temperature
+                data:
+                  temperature: 4.5
+                  hvac_mode: heat
+                target:
+                  entity_id:
+                    - climate.heizung_eg_ez_o
+                    - climate.heizung_eg_ez_s
+                    - climate.heizung_eg_wz
+        # geschlossen → manuell 17 °C, dann Auto
+        default:
+          - action: climate.set_temperature
+            data:
+              temperature: 17.0
+              hvac_mode: heat
+            target:
+              entity_id:
+                - climate.heizung_eg_ez_o
+                - climate.heizung_eg_ez_s
+                - climate.heizung_eg_wz
+          - action: climate.set_hvac_mode
+            data:
+              hvac_mode: auto
+            target:
+              entity_id:
+                - climate.heizung_eg_ez_o
+                - climate.heizung_eg_ez_s
+                - climate.heizung_eg_wz
+
+  # openHAB: rule "UG Bad If window open then stop heating"
+  - id: fenster_heizung_ug_bad
+    alias: "Fenster: UG Bad → Heizung stoppen"
+    trigger:
+      - platform: state
+        entity_id:
+          - binary_sensor.PLATZHALTER_ug_bad_fenster
+    action:
+      - choose:
+          # offen → Auto aus, manuell 4,5 °C
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.PLATZHALTER_ug_bad_fenster
+                state: "on"
+            sequence:
+              - action: climate.set_temperature
+                data:
+                  temperature: 4.5
+                  hvac_mode: heat
+                target:
+                  entity_id:
+                    - climate.heizung_ug_bad
+        # geschlossen → manuell 17 °C, dann Auto
+        default:
+          - action: climate.set_temperature
+            data:
+              temperature: 17.0
+              hvac_mode: heat
+            target:
+              entity_id:
+                - climate.heizung_ug_bad
+          - action: climate.set_hvac_mode
+            data:
+              hvac_mode: auto
+            target:
+              entity_id:
+                - climate.heizung_ug_bad
+
+  # openHAB: rule "UG SZ If window open then stop heating"
+  - id: fenster_heizung_ug_sz
+    alias: "Fenster: UG SZ → Heizung stoppen"
+    trigger:
+      - platform: state
+        entity_id:
+          - binary_sensor.PLATZHALTER_ug_sz_fenster_links
+          - binary_sensor.PLATZHALTER_ug_sz_fenster_rechts
+    action:
+      - choose:
+          # offen → Auto aus, manuell 4,5 °C
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.PLATZHALTER_ug_sz_fenster_links
+                state: "on"
+              - condition: state
+                entity_id: binary_sensor.PLATZHALTER_ug_sz_fenster_rechts
+                state: "on"
+            sequence:
+              - action: climate.set_temperature
+                data:
+                  temperature: 4.5
+                  hvac_mode: heat
+                target:
+                  entity_id:
+                    - climate.heizung_ug_sz
+        # geschlossen → manuell 17 °C, dann Auto
+        default:
+          - action: climate.set_temperature
+            data:
+              temperature: 17.0
+              hvac_mode: heat
+            target:
+              entity_id:
+                - climate.heizung_ug_sz
+          - action: climate.set_hvac_mode
+            data:
+              hvac_mode: auto
+            target:
+              entity_id:
+                - climate.heizung_ug_sz
+
+  # openHAB: rule "UG Flur (Hobbyraumtür) If window open then stop heating"
+  - id: fenster_heizung_ug_flur
+    alias: "Fenster: UG Flur (Hobbyraumtür) → Heizung stoppen"
+    trigger:
+      - platform: state
+        entity_id:
+          - binary_sensor.PLATZHALTER_ug_haustuere
+    action:
+      - choose:
+          # offen → Auto aus, manuell 4,5 °C
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.PLATZHALTER_ug_haustuere
+                state: "on"
+            sequence:
+              - action: climate.set_temperature
+                data:
+                  temperature: 4.5
+                  hvac_mode: heat
+                target:
+                  entity_id:
+                    - climate.heizung_ug_flur
+        # geschlossen → manuell 17 °C, dann Auto
+        default:
+          - action: climate.set_temperature
+            data:
+              temperature: 17.0
+              hvac_mode: heat
+            target:
+              entity_id:
+                - climate.heizung_ug_flur
+          - action: climate.set_hvac_mode
+            data:
+              hvac_mode: auto
+            target:
+              entity_id:
+                - climate.heizung_ug_flur
+
+  # openHAB: rule "UG Küche If window open then stop heating"
+  - id: fenster_heizung_ug_kueche
+    alias: "Fenster: UG Küche → Heizung stoppen"
+    trigger:
+      - platform: state
+        entity_id:
+          - binary_sensor.PLATZHALTER_ug_kueche_fenster
+    action:
+      - choose:
+          # offen → Auto aus, manuell 4,5 °C
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.PLATZHALTER_ug_kueche_fenster
+                state: "on"
+            sequence:
+              - action: climate.set_temperature
+                data:
+                  temperature: 4.5
+                  hvac_mode: heat
+                target:
+                  entity_id:
+                    - climate.heizung_ug_kueche
+        # geschlossen → manuell 17 °C, dann Auto
+        default:
+          - action: climate.set_temperature
+            data:
+              temperature: 17.0
+              hvac_mode: heat
+            target:
+              entity_id:
+                - climate.heizung_ug_kueche
+          - action: climate.set_hvac_mode
+            data:
+              hvac_mode: auto
+            target:
+              entity_id:
+                - climate.heizung_ug_kueche
+
+  # openHAB: rule "UG WZ If window open then stop heating"
+  - id: fenster_heizung_ug_wz
+    alias: "Fenster: UG WZ → Heizung stoppen"
+    trigger:
+      - platform: state
+        entity_id:
+          - binary_sensor.PLATZHALTER_ug_wz_fenster_ost_links
+          - binary_sensor.PLATZHALTER_ug_wz_fenster_ost_rechts
+          - binary_sensor.PLATZHALTER_ug_wz_fenster_sued
+    action:
+      - choose:
+          # offen → Auto aus, manuell 4,5 °C
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.PLATZHALTER_ug_wz_fenster_ost_links
+                state: "on"
+              - condition: state
+                entity_id: binary_sensor.PLATZHALTER_ug_wz_fenster_ost_rechts
+                state: "on"
+              - condition: state
+                entity_id: binary_sensor.PLATZHALTER_ug_wz_fenster_sued
+                state: "on"
+            sequence:
+              - action: climate.set_temperature
+                data:
+                  temperature: 4.5
+                  hvac_mode: heat
+                target:
+                  entity_id:
+                    - climate.heizung_ug_wz_o
+                    - climate.heizung_ug_wz_s
+        # geschlossen → manuell 17 °C, dann Auto
+        default:
+          - action: climate.set_temperature
+            data:
+              temperature: 17.0
+              hvac_mode: heat
+            target:
+              entity_id:
+                - climate.heizung_ug_wz_o
+                - climate.heizung_ug_wz_s
+          - action: climate.set_hvac_mode
+            data:
+              hvac_mode: auto
+            target:
+              entity_id:
+                - climate.heizung_ug_wz_o
+                - climate.heizung_ug_wz_s

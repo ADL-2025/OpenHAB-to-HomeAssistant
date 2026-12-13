@@ -21,7 +21,7 @@ Dokument, damit nachvollziehbar ist, was wie umgesetzt wurde.
 | Automations: Alarm | ✅ migriert | `packages/einbruch.yaml` + `docs/zisterne-alarm-migration.md` – 3 Automations 1:1, Kontakt-Gruppe (16), SMTP-Benachrichtigung via `notify.einbruch` (`!secret smtp_password`) |
 | Automations: House | ✅ migriert | `packages/house.yaml` + `docs/house-migration.md` – DarkBright als input_boolean, Dunstabzugshaube-Watchdog, Adventslicht, Garage-Impulse, Start-Mail; 2 Rules bereits in Beschattung, 1 Rule im Original deaktiviert, Mond-Auf/Untergang offen |
 | Wetter (OpenWeatherMap) | ✅ dokumentiert | `docs/owm-migration.md` – UI-Integration (kein YAML): Key rotieren, Standort 48.850337/8.937062, Modus Daily; die 14 OWM-Items werden nur angezeigt, keine Rule nutzt sie |
-| sonnen-Batterie | ⬜ offen | offizielle HA-Integration |
+| sonnen-Batterie | ✅ dokumentiert | `docs/sonnen-migration.md` – UI-Integration (Host 192.168.2.69, ggf. V2-API-Token); Regel-Logik fertig in `solarbatterie.yaml`, danach die 7 `PLATZHALTER_sonnen_*`-IDs ersetzen |
 | Astro/Sonne | ⬜ offen | HA-`sun`-Integration (+ `ephemeris` für Tageszeiten) |
 | Persistenz (rrd4j) | ⬜ offen | HA-Recorder + InfluxDB/LTS je nach Bedarf (Charts) |
 | Sitemap/UI | ⬜ offen | HA-Dashboards neu aufbauen (nicht 1:1) |

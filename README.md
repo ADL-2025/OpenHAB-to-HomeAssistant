@@ -52,6 +52,12 @@ docs/
    dann `packages/homematic.yaml` mit echten Entity-IDs aktivieren.
 6. Erst danach die Automations-Migration angehen.
 
+## Workflow
+
+- Konfiguration lokal in VS Code pflegen (Extension „Home Assistant Config
+  Helper") und per Git in den HA-Config-Ordner syncen: siehe
+  `docs/vscode-git-workflow.md` (Git-Pull-Add-on oder Samba-Kopie).
+
 ## Bemerkungen
 
 - openHAB-GA-Semantik: `<GA` = lesbar (Status-Anfangsabfrage), `GA1+GA2` =

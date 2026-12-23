@@ -16,21 +16,22 @@
 rest:
   - resource: "http://192.168.2.69:80/api/v2/status"
     scan_interval: 10
-    name: "Sonnen Rohdaten"
     # headers:
     #   Authorization: "Bearer !secret sonnen_api_token"
     verify_ssl: false
-    json_attributes:
-      - USOC
-      - RSOC
-      - Consumption_W
-      - Production_W
-      - GridFeedIn_W
-      - Pac_total_W
-      - RemainingCapacity_Wh
-      - FullCapacity_Wh
-      - Timestamp
-    value_template: "{{ value_json.Timestamp | default('unavailable') }}"
+    sensor:
+      - name: "Sonnen Rohdaten"
+        value_template: "{{ value_json.Timestamp | default('unavailable') }}"
+        json_attributes:
+          - USOC
+          - RSOC
+          - Consumption_W
+          - Production_W
+          - GridFeedIn_W
+          - Pac_total_W
+          - RemainingCapacity_Wh
+          - FullCapacity_Wh
+          - Timestamp
 
 template:
   # openHAB: SB_SOC / BatteryLevel [ ga channel batteryLevel ]

@@ -24,10 +24,10 @@ automation:
   #  die IntrusionDetection-Zeilen waren im Original auskommentiert)
   - id: house_haustuer_abgeschlossen
     alias: "House: Haustür abgeschlossen -> Simulation aktiv"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: binary_sensor.haustuer_abgeschlossen
-    action:
+    actions:
       - if:
           - condition: state
             entity_id: binary_sensor.haustuer_abgeschlossen
@@ -50,11 +50,11 @@ automation:
   # openHAB: rule "EG_HaustuerSchloss to OPEN" (Impuls: nach 5 s zurueck auf AUS)
   - id: house_haustuerschloss_impuls
     alias: "House: Haustürschloss-Impuls zurücksetzen"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: switch.hausturschloss_offnen
         to: "on"
-    action:
+    actions:
       - delay: "00:00:05"
       - action: switch.turn_off
         target:
@@ -63,10 +63,10 @@ automation:
   # openHAB: rule "initialize Dunstabzughaube to ON" (beim Start + nach 5 Min)
   - id: house_dunstabzughaube_init
     alias: "House: Dunstabzugshaube beim Start einschalten"
-    trigger:
-      - platform: homeassistant
+    triggers:
+      - trigger: homeassistant
         event: start
-    action:
+    actions:
       - action: switch.turn_on
         target:
           entity_id: switch.dunstabzughaube
@@ -78,11 +78,11 @@ automation:
   # openHAB: rule "Dunstabzughaube to OFF" (nach 5 Min wieder einschalten)
   - id: house_dunstabzughaube_wieder_an
     alias: "House: Dunstabzugshaube nach 5 Min wieder einschalten"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: switch.dunstabzughaube
         to: "off"
-    action:
+    actions:
       - delay: "00:05:00"
       - action: switch.turn_on
         target:
@@ -91,31 +91,31 @@ automation:
   # openHAB: rule "Dunstabzughaube to ON" (Kontaktueberwachung)
   - id: house_dunstabzughaube_kontakte
     alias: "House: Dunstabzugshaube bei offenem Kontakt einschalten"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: binary_sensor.haustuer
         to: "on"
-      - platform: state
+      - trigger: state
         entity_id: binary_sensor.kellerfenster_links
         to: "on"
-      - platform: state
+      - trigger: state
         entity_id: binary_sensor.kellerfenster_rechts
         to: "on"
-      - platform: state
+      - trigger: state
         entity_id: cover.dachfenster
-      - platform: state
+      - trigger: state
         entity_id: binary_sensor.eg_kueche
         to: "on"
-      - platform: state
+      - trigger: state
         entity_id: binary_sensor.eg_ez_fenster
         to: "on"
-      - platform: state
+      - trigger: state
         entity_id: binary_sensor.eg_ez_tuer
         to: "on"
-      - platform: state
+      - trigger: state
         entity_id: binary_sensor.eg_wz_schiebetuer
         to: "on"
-    action:
+    actions:
       - action: switch.turn_on
         target:
           entity_id: switch.dunstabzughaube
@@ -126,14 +126,14 @@ automation:
   # openHAB: rule "set DarkBright object ON/OFF" (4 Luminosity-Sensoren)
   - id: house_darkbright_luminosity
     alias: "House: DarkBright aus Luminosity-Sensoren"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id:
           - binary_sensor.garage_helligkeitssensor
           - binary_sensor.terrasse_helligkeitssensor
           - binary_sensor.haustur_helligkeitssensor
           - binary_sensor.balkon_helligkeitssensor
-    action:
+    actions:
       - if:
           - condition: template
             value_template: >
@@ -153,10 +153,10 @@ automation:
   # openHAB: rule "reset DarkBright object" (SonnenAufgang -> hell)
   - id: house_darkbright_reset_sonnenaufgang
     alias: "House: DarkBright bei Sonnenaufgang auf hell"
-    trigger:
-      - platform: sun
+    triggers:
+      - trigger: sun
         event: sunrise
-    action:
+    actions:
       - action: input_boolean.turn_on
         target:
           entity_id: input_boolean.darkbright_hell
@@ -165,10 +165,10 @@ automation:
   # HellDunkelThresshold = 50 (Original-Schreibweise), Wetterstations-Rohwert
   - id: house_darkbright_sonnenuntergang
     alias: "House: DarkBright bei Sonnenuntergang (Brightness < 50)"
-    trigger:
-      - platform: sun
+    triggers:
+      - trigger: sun
         event: sunset
-    action:
+    actions:
       - if:
           - condition: template
             value_template: >
@@ -181,10 +181,10 @@ automation:
   # openHAB: rule "initialize DarkBright object" (Start 06:00-18:00 -> hell)
   - id: house_darkbright_initialisieren
     alias: "House: DarkBright beim Start initialisieren"
-    trigger:
-      - platform: homeassistant
+    triggers:
+      - trigger: homeassistant
         event: start
-    action:
+    actions:
       - if:
           - condition: time
             after: "06:00:00"
@@ -201,15 +201,15 @@ automation:
   # openHAB: rule "Licht an, wenn die Haustür EG geöffnet wird"
   - id: house_licht_haustuer_eg
     alias: "House: Licht an bei Haustür EG (wenn dunkel)"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: binary_sensor.haustuer
         to: "on"
-    condition:
+    conditions:
       - condition: state
         entity_id: input_boolean.darkbright_hell
         state: "off"
-    action:
+    actions:
       - action: homeassistant.turn_on
         target:
           entity_id:
@@ -220,15 +220,15 @@ automation:
   # Door_UG_Flur_State = Homematic-Kontakt "UG Flur Tür" (LEQ1175183)
   - id: house_licht_haustuer_ug
     alias: "House: Licht an bei Haustür UG (wenn dunkel)"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: binary_sensor.platzhalter_ug_flur_tuer
         to: "on"
-    condition:
+    conditions:
       - condition: state
         entity_id: input_boolean.darkbright_hell
         state: "off"
-    action:
+    actions:
       - action: homeassistant.turn_on
         target:
           entity_id: light.garage
@@ -236,10 +236,10 @@ automation:
   # openHAB: rule "send email on system started"
   - id: house_mail_beim_start
     alias: "House: Mail beim Systemstart"
-    trigger:
-      - platform: homeassistant
+    triggers:
+      - trigger: homeassistant
         event: start
-    action:
+    actions:
       - action: notify.einbruch
         data:
           title: "!!! Home Assistant system started !!!"
@@ -252,10 +252,10 @@ automation:
   # openHAB: rule "Adventlight on in the morning"
   - id: house_advent_licht_morgens
     alias: "House: Adventslicht morgens an (05:30)"
-    trigger:
-      - platform: time
+    triggers:
+      - trigger: time
         at: "05:30:00"
-    action:
+    actions:
       - action: homeassistant.turn_on
         target:
           entity_id:
@@ -266,11 +266,11 @@ automation:
   # openHAB: rule "Adventlight on" (bei Wechsel auf dunkel)
   - id: house_advent_licht_an
     alias: "House: Adventslicht an (bei Dunkelheit)"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: input_boolean.darkbright_hell
         to: "off"
-    action:
+    actions:
       - action: homeassistant.turn_on
         target:
           entity_id:
@@ -281,11 +281,11 @@ automation:
   # openHAB: rule "Adventlight off" (bei Wechsel auf hell)
   - id: house_advent_licht_aus
     alias: "House: Adventslicht aus (bei Helligkeit)"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: input_boolean.darkbright_hell
         to: "on"
-    action:
+    actions:
       - action: homeassistant.turn_off
         target:
           entity_id:
@@ -296,10 +296,10 @@ automation:
   # openHAB: rule "Adventlight off at midnight"
   - id: house_advent_licht_mitternacht
     alias: "House: Adventslicht aus (00:00)"
-    trigger:
-      - platform: time
+    triggers:
+      - trigger: time
         at: "00:00:00"
-    action:
+    actions:
       - action: homeassistant.turn_off
         target:
           entity_id:
@@ -311,11 +311,11 @@ automation:
   # Homematic-Kanal 1 des "Garage Schalter" (OEQ0089821)
   - id: house_garage_taster_links
     alias: "House: Garage Taster links Impuls"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: switch.platzhalter_garage_schalter_kanal1
         to: "on"
-    action:
+    actions:
       - delay: "00:00:02"
       - action: switch.turn_off
         target:
@@ -325,11 +325,11 @@ automation:
   # Homematic-Kanal 2 des "Garage Schalter" (OEQ0089821)
   - id: house_garage_taster_rechts
     alias: "House: Garage Taster rechts Impuls"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: switch.platzhalter_garage_schalter_kanal2
         to: "on"
-    action:
+    actions:
       - delay: "00:00:02"
       - action: switch.turn_off
         target:

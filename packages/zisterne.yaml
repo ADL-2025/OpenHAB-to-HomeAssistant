@@ -71,10 +71,10 @@ automation:
   # openHAB: Min-Tracking (RawMin verkleinert sich nur, Initialwert 5.0)
   - id: zisterne_raw_min_kalibrieren
     alias: "Zisterne: Rohwert-Minimum nachführen"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: sensor.zisterne_niveau
-    action:
+    actions:
       - if:
           - condition: template
             value_template: >
@@ -90,10 +90,10 @@ automation:
   # openHAB: Initialisierung der Min/Max-Items bei Systemstart
   - id: zisterne_kalibrierung_initialisieren
     alias: "Zisterne: Kalibrierung initialisieren"
-    trigger:
-      - platform: homeassistant
+    triggers:
+      - trigger: homeassistant
         event: start
-    action:
+    actions:
       - if:
           - condition: template
             value_template: "{{ states('input_number.zisterne_raw_min') in ['unknown', 'unavailable'] }}"

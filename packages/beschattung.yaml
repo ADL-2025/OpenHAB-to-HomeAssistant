@@ -27,11 +27,12 @@ script:
     alias: "Sonnenschutz: Dachfenster-Rollladen schließen"
     mode: single
     sequence:
-      - condition: state
-        entity_id: cover.rollladen_dachfenster
-        state: 'closed'
-        match: any
-        negate: true
+      - condition: not
+        conditions:
+          - condition: state
+            entity_id: cover.rollladen_dachfenster
+            state: 'closed'
+            match: any
       # openHAB: Window_DG_Galerie 0  (GA UP)
       - action: cover.open_cover
         target:
@@ -50,14 +51,14 @@ automation:
   # openHAB: rule "If SunProtection is ON" (alle 15 Min Dachfenster-GA 100 = DOWN)
   - id: beschattung_dachfenster_periodisch
     alias: "Beschattung: Dachfenster periodisch"
-    trigger:
-      - platform: time_pattern
+    triggers:
+      - trigger: time_pattern
         minutes: /15
-    condition:
+    conditions:
       - condition: state
         entity_id: input_boolean.sonnenenschutz
         state: 'on'
-    action:
+    actions:
       # openHAB: Window_DG_Galerie.sendCommand(100.0) -> GA DOWN
       - action: cover.close_cover
         target:
@@ -67,11 +68,11 @@ automation:
   # (Fenster-GA UP, 30 s, Rollladen zu, Fenster-GA DOWN)
   - id: beschattung_dachfenster_aktivierung
     alias: "Beschattung: Aktivierung Dachfenster-Rollladen"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: input_boolean.sonnenenschutz
         to: 'on'
-    action:
+    actions:
       - action: script.turn_on
         target:
           entity_id: script.sonnenschutz_dachfenster
@@ -80,23 +81,23 @@ automation:
   # (Elevation >= 30 ODER Azimuth >= 180, Sonne noch am Himmel)
   - id: beschattung_dachfenster_sonne
     alias: "Beschattung: Dachfenster bei hoher Sonne"
-    trigger:
-      - platform: numeric_state
+    triggers:
+      - trigger: numeric_state
         entity_id: sun.sun
         attribute: elevation
         above: 30
-      - platform: numeric_state
+      - trigger: numeric_state
         entity_id: sun.sun
         attribute: azimuth
         above: 180
-    condition:
+    conditions:
       - condition: state
         entity_id: input_boolean.sonnenenschutz
         state: 'on'
       - condition: state
         entity_id: sun.sun
         state: 'above_horizon'
-    action:
+    actions:
       - action: script.turn_on
         target:
           entity_id: script.sonnenschutz_dachfenster
@@ -104,14 +105,14 @@ automation:
   # openHAB: rule "If SunProtection is ON and sunset" (Rollladen wieder öffnen)
   - id: beschattung_dachfenster_sonnenuntergang
     alias: "Beschattung: Rollladen Dachfenster bei Sonnenuntergang"
-    trigger:
-      - platform: sun
+    triggers:
+      - trigger: sun
         event: sunset
-    condition:
+    conditions:
       - condition: state
         entity_id: input_boolean.sonnenenschutz
         state: 'on'
-    action:
+    actions:
       # openHAB: Rollladen_DG_Galerie 0 -> GA UP = HA öffnen
       - action: cover.open_cover
         target:
@@ -121,20 +122,20 @@ automation:
   # (Trigger: Raumtemperaturen WZ/EZ_O/EZ_S; irgendeine > 23 °C im Zeitfenster)
   - id: beschattung_hitze
     alias: "Beschattung: Hitzesicherung EG"
-    trigger:
-      - platform: numeric_state
+    triggers:
+      - trigger: numeric_state
         entity_id: climate.heizung_eg_wz
         attribute: current_temperature
         above: 23.0
-      - platform: numeric_state
+      - trigger: numeric_state
         entity_id: climate.heizung_eg_ez_o
         attribute: current_temperature
         above: 23.0
-      - platform: numeric_state
+      - trigger: numeric_state
         entity_id: climate.heizung_eg_ez_s
         attribute: current_temperature
         above: 23.0
-    condition:
+    conditions:
       - condition: state
         entity_id: input_boolean.sonnenenschutz
         state: 'on'
@@ -144,7 +145,7 @@ automation:
       - condition: time
         after: '09:30:00'
         before: '17:30:00'
-    action:
+    actions:
       # openHAB 80 -> HA 20 (Skala gespiegelt)
       - action: cover.set_cover_position
         data:
@@ -165,14 +166,14 @@ automation:
   # openHAB: createTimer(heiss_bis) - um 17:30 alles wieder öffnen
   - id: beschattung_hitze_ende
     alias: "Beschattung: Hitzesicherung Ende (17:30)"
-    trigger:
-      - platform: time
+    triggers:
+      - trigger: time
         at: '17:30:00'
-    condition:
+    conditions:
       - condition: state
         entity_id: input_boolean.sonnenschutz_hitze
         state: 'on'
-    action:
+    actions:
       # openHAB 0 -> HA öffnen
       - action: cover.open_cover
         target:

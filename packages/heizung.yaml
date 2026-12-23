@@ -178,17 +178,17 @@ automation:
   # (cron alle 5 Min, 21-23 h und 0-6 h)
   - id: heizung_buero_nacht
     alias: "Heizung: Büro nach 21 Uhr"
-    trigger:
-      - platform: time_pattern
+    triggers:
+      - trigger: time_pattern
         minutes: /5
-    condition:
+    conditions:
       - condition: or
         conditions:
           - condition: time
             after: '21:00'
           - condition: time
             before: '07:00'
-    action:
+    actions:
       - choose:
           - conditions:
               - condition: state
@@ -229,10 +229,10 @@ automation:
   # openHAB: rule "HeatingAUTO at System Shut down/started for security"
   - id: heizung_auto_beim_start
     alias: "Heizung: Auto-Modus beim Start sicherstellen"
-    trigger:
-      - platform: homeassistant
+    triggers:
+      - trigger: homeassistant
         event: start
-    action:
+    actions:
       - action: script.turn_on
         target:
           entity_id: script.heizung_auto

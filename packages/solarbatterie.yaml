@@ -112,10 +112,10 @@ automation:
   # identisch, dokumentiert in docs/solarbatterie-migration.md)
   - id: sb_pv_peak_aktualisieren
     alias: "SolarBatterie: PV-Peak aktualisieren"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: sensor.sonnen_pv_produktion
-    action:
+    actions:
       - action: input_number.set_value
         data:
           value: "{{ [states('input_number.sb_pv_peak_heute') | float(0), states('sensor.sonnen_pv_produktion') | float(0) / 1000] | max }}"
@@ -135,10 +135,10 @@ automation:
   # openHAB: rules "Set max ConsumptionPeak per day/year/ever"
   - id: sb_verbrauch_peak_aktualisieren
     alias: "SolarBatterie: Verbrauchs-Peak aktualisieren"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: sensor.sonnen_verbrauch
-    action:
+    actions:
       - action: input_number.set_value
         data:
           value: "{{ [states('input_number.sb_verbrauch_peak_heute') | float(0), states('sensor.sonnen_verbrauch') | float(0) / 1000] | max }}"
@@ -158,14 +158,14 @@ automation:
   # openHAB: rules "Set max PV energy per year/ever"
   - id: sb_pv_energie_max_aktualisieren
     alias: "SolarBatterie: max. PV-Tagesenergie aktualisieren"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: sensor.sb_pv_energie_heute
-    condition:
+    conditions:
       - condition: numeric_state
         entity_id: sensor.sb_pv_energie_heute
         above: 0
-    action:
+    actions:
       - action: input_number.set_value
         data:
           value: "{{ [states('input_number.sb_pv_energie_max_jahr') | float(0), states('sensor.sb_pv_energie_heute') | float(0)] | max }}"
@@ -180,14 +180,14 @@ automation:
   # openHAB: rules "Set max Consumption per year/ever"
   - id: sb_verbrauch_energie_max_aktualisieren
     alias: "SolarBatterie: max. Tagesverbrauch aktualisieren"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: sensor.sb_verbrauch_heute
-    condition:
+    conditions:
       - condition: numeric_state
         entity_id: sensor.sb_verbrauch_heute
         above: 0
-    action:
+    actions:
       - action: input_number.set_value
         data:
           value: "{{ [states('input_number.sb_verbrauch_energie_max_jahr') | float(0), states('sensor.sb_verbrauch_heute') | float(0)] | max }}"
@@ -202,10 +202,10 @@ automation:
   # openHAB: rule "Reset SolarBattery values per day at midnight"
   - id: sb_reset_taeglich
     alias: "SolarBatterie: Tages-Peaks zurücksetzen"
-    trigger:
-      - platform: time
+    triggers:
+      - trigger: time
         at: '00:00:00'
-    action:
+    actions:
       - action: input_number.set_value
         data:
           value: 0
@@ -217,13 +217,13 @@ automation:
   # openHAB: rule "Reset yearly max SolarBattery"
   - id: sb_reset_jaehrlich
     alias: "SolarBatterie: Jahres-Peaks zurücksetzen"
-    trigger:
-      - platform: time
+    triggers:
+      - trigger: time
         at: '00:00:00'
-    condition:
+    conditions:
       - condition: template
         value_template: "{{ now().month == 1 and now().day == 1 }}"
-    action:
+    actions:
       - action: input_number.set_value
         data:
           value: 0

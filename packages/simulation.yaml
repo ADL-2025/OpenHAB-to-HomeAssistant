@@ -280,10 +280,10 @@ automation:
   # (openHAB rief nur HeatingAUTO/HeatingReduced auf - OG/EG; UG bleibt unberührt)
   - id: simulation_modus
     alias: "Simulation: Heizung mit umschalten"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: input_boolean.lebenssimulation
-    action:
+    actions:
       - choose:
           - conditions:
               - condition: state
@@ -301,16 +301,16 @@ automation:
   # openHAB: rule "Bewohnt Simulation morgens aufstehen (Woche)"
   - id: simulation_morgens_woche
     alias: "Simulation: Morgens (Mo-Fr)"
-    trigger:
-      - platform: time
+    triggers:
+      - trigger: time
         at: '06:00:00'
-    condition:
+    conditions:
       - condition: state
         entity_id: input_boolean.lebenssimulation
         state: 'on'
-      - condition: weekday
-        weekdays: [mon, tue, wed, thu, fri]
-    action:
+      - condition: time
+        weekday: [mon, tue, wed, thu, fri]
+    actions:
       - action: script.turn_on
         target:
           entity_id: script.simulation_morgens_woche
@@ -318,16 +318,16 @@ automation:
   # openHAB: rule "Bewohnt Simulation morgens aufstehen (Wochenende)"
   - id: simulation_morgens_wochenende
     alias: "Simulation: Morgens (Sa/So)"
-    trigger:
-      - platform: time
+    triggers:
+      - trigger: time
         at: '08:30:00'
-    condition:
+    conditions:
       - condition: state
         entity_id: input_boolean.lebenssimulation
         state: 'on'
-      - condition: weekday
-        weekdays: [sat, sun]
-    action:
+      - condition: time
+        weekday: [sat, sun]
+    actions:
       - action: script.turn_on
         target:
           entity_id: script.simulation_morgens_wochenende
@@ -335,14 +335,14 @@ automation:
   # openHAB: rule "Bewohnt Simulation Gute-Nacht (Einschalten ab 18h00)"
   - id: simulation_gutenacht_einschalten
     alias: "Simulation: Gute-Nacht einschalten"
-    trigger:
-      - platform: time
+    triggers:
+      - trigger: time
         at: '18:00:00'
-    condition:
+    conditions:
       - condition: state
         entity_id: input_boolean.lebenssimulation
         state: 'on'
-    action:
+    actions:
       - action: script.turn_on
         target:
           entity_id: script.simulation_gutenacht_einschalten
@@ -350,14 +350,14 @@ automation:
   # openHAB: rule "Bewohnt Simulation Gute-Nacht (Ausschalten 22h01-22h31)"
   - id: simulation_gutenacht_ausschalten
     alias: "Simulation: Alles aus (Gute Nacht)"
-    trigger:
-      - platform: time
+    triggers:
+      - trigger: time
         at: '22:00:00'
-    condition:
+    conditions:
       - condition: state
         entity_id: input_boolean.lebenssimulation
         state: 'on'
-    action:
+    actions:
       - delay: "{{ (range(60, 1861) | random) }}"
       - action: light.turn_off
         target:
@@ -369,16 +369,16 @@ automation:
   # openHAB: rule "Bewohnt Simulation morgens Rollläden (Woche)"
   - id: simulation_rollo_morgens_woche
     alias: "Simulation: Rollläden morgens (Mo-Fr)"
-    trigger:
-      - platform: time
+    triggers:
+      - trigger: time
         at: '06:00:00'
-    condition:
+    conditions:
       - condition: state
         entity_id: input_boolean.lebenssimulation
         state: 'on'
-      - condition: weekday
-        weekdays: [mon, tue, wed, thu, fri]
-    action:
+      - condition: time
+        weekday: [mon, tue, wed, thu, fri]
+    actions:
       - delay: "{{ (range(600, 1801) | random) }}"
       - action: script.turn_on
         target:
@@ -387,16 +387,16 @@ automation:
   # openHAB: rule "Bewohnt Simulation morgens Rollläden (Wochenende)"
   - id: simulation_rollo_morgens_wochenende
     alias: "Simulation: Rollläden morgens (Sa/So)"
-    trigger:
-      - platform: time
+    triggers:
+      - trigger: time
         at: '08:30:00'
-    condition:
+    conditions:
       - condition: state
         entity_id: input_boolean.lebenssimulation
         state: 'on'
-      - condition: weekday
-        weekdays: [sat, sun]
-    action:
+      - condition: time
+        weekday: [sat, sun]
+    actions:
       - delay: "{{ (range(600, 1801) | random) }}"
       - action: script.turn_on
         target:
@@ -406,16 +406,16 @@ automation:
   # (22 Uhr ODER Sonnenuntergang, wie openHAB Sunset_Event)
   - id: simulation_rollo_abends
     alias: "Simulation: Rollläden abends"
-    trigger:
-      - platform: time
+    triggers:
+      - trigger: time
         at: '22:00:00'
-      - platform: sun
+      - trigger: sun
         event: sunset
-    condition:
+    conditions:
       - condition: state
         entity_id: input_boolean.lebenssimulation
         state: 'on'
-    action:
+    actions:
       - delay: "{{ (range(60, 661) | random) }}"
       - action: script.turn_on
         target:

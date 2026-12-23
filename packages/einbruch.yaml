@@ -54,10 +54,10 @@ automation:
   # openHAB: rule "IntrusionDetection changed" - Mail bei jedem Statuswechsel
   - id: einbruch_status_mail
     alias: "Einbruch: Statuswechsel per Mail"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: input_boolean.einbruchdetektion
-    action:
+    actions:
       - action: notify.einbruch
         data:
           title: "IntrusionDetection"
@@ -68,15 +68,15 @@ automation:
   # waehrend aktivierter Ueberwachung, Mail listet ALLE offenen Kontakte
   - id: einbruch_alarm
     alias: "Einbruch: Alarm bei offenem Kontakt"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: group.alle_kontakte
         to: "on"
-    condition:
+    conditions:
       - condition: state
         entity_id: input_boolean.einbruchdetektion
         state: "on"
-    action:
+    actions:
       - variables:
           offen: >
             {{ expand('group.alle_kontakte')
@@ -93,11 +93,11 @@ automation:
   # openHAB: rule "IntrusionDetection armed" - Warnung bei Aktivierung
   - id: einbruch_aktivierungswarnung
     alias: "Einbruch: Warnung bei Aktivierung mit offenen Kontakten"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: input_boolean.einbruchdetektion
         to: "on"
-    action:
+    actions:
       - variables:
           offen: >
             {{ expand('group.alle_kontakte')

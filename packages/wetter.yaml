@@ -148,14 +148,14 @@ automation:
   # openHAB: rule "Compute sunshine duration per day" (jede Minute, wenn hell)
   - id: wetter_sonnenschein_zaehlen
     alias: "Wetter: Sonnenschein Minuten zählen"
-    trigger:
-      - platform: time_pattern
+    triggers:
+      - trigger: time_pattern
         minutes: /1
-    condition:
+    conditions:
       - condition: state
         entity_id: binary_sensor.dunkel_hell
         state: 'on'
-    action:
+    actions:
       - action: input_number.increment
         target:
           entity_id: input_number.wetter_sonnenminuten_heute
@@ -163,10 +163,10 @@ automation:
   # openHAB: rule "Reset sunshine duration per day at midnight"
   - id: wetter_sonnenschein_reset
     alias: "Wetter: Sonnenschein täglich zurücksetzen"
-    trigger:
-      - platform: time
+    triggers:
+      - trigger: time
         at: '00:00:00'
-    action:
+    actions:
       - action: input_number.set_value
         data:
           value: 0
@@ -176,12 +176,12 @@ automation:
   # openHAB: rules "Reset daily max and min temperature" + "Initialize ... at system start"
   - id: wetter_temp_minmax_tag_reset
     alias: "Wetter: Tages-Min/Max zurücksetzen"
-    trigger:
-      - platform: time
+    triggers:
+      - trigger: time
         at: '00:00:00'
-      - platform: homeassistant
+      - trigger: homeassistant
         event: start
-    condition:
+    conditions:
       # beim Start nur initialisieren, wenn noch nichts gesetzt ist
       - condition: or
         conditions:
@@ -191,7 +191,7 @@ automation:
           - condition: numeric_state
             entity_id: input_number.wetter_temp_min_heute
             below: -59.9
-    action:
+    actions:
       - action: input_number.set_value
         data:
           value: "{{ states('sensor.PLATZHALTER_wetterstation_temperatur') | float(0) }}"
@@ -206,10 +206,10 @@ automation:
   # openHAB: rule "Set daily max and min temperature at change"
   - id: wetter_temp_minmax_tag_aktualisieren
     alias: "Wetter: Tages-Min/Max aktualisieren"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: sensor.PLATZHALTER_wetterstation_temperatur
-    action:
+    actions:
       - action: input_number.set_value
         data:
           value: "{{ [states('input_number.wetter_temp_min_heute') | float(0), states('sensor.PLATZHALTER_wetterstation_temperatur') | float(0)] | min }}"
@@ -224,13 +224,13 @@ automation:
   # openHAB: rules "Reset/Set yearly max and min temperature" (+ Datumsstempel)
   - id: wetter_temp_minmax_jahr_reset
     alias: "Wetter: Jahres-Min/Max zurücksetzen"
-    trigger:
-      - platform: time
+    triggers:
+      - trigger: time
         at: '00:00:00'
-    condition:
+    conditions:
       - condition: template
         value_template: "{{ now().month == 1 and now().day == 1 }}"
-    action:
+    actions:
       - action: input_number.set_value
         data:
           value: "{{ states('sensor.PLATZHALTER_wetterstation_temperatur') | float(0) }}"
@@ -248,10 +248,10 @@ automation:
 
   - id: wetter_temp_minmax_jahr_aktualisieren
     alias: "Wetter: Jahres-Min/Max aktualisieren"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: sensor.PLATZHALTER_wetterstation_temperatur
-    action:
+    actions:
       - if:
           - condition: numeric_state
             entity_id: sensor.PLATZHALTER_wetterstation_temperatur
@@ -286,12 +286,12 @@ automation:
   # openHAB: rule "Set ever max and min temperature at change"
   - id: wetter_temp_minmax_ever_aktualisieren
     alias: "Wetter: absolute Min/Max aktualisieren"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: input_number.wetter_temp_min_jahr
-      - platform: state
+      - trigger: state
         entity_id: input_number.wetter_temp_max_jahr
-    action:
+    actions:
       - if:
           - condition: numeric_state
             entity_id: input_number.wetter_temp_min_jahr
@@ -326,12 +326,12 @@ automation:
   # openHAB: rule "owm post weather data" (alle 5 Min Messdaten an OWM senden)
   - id: wetter_owm_posten
     alias: "Wetter: Messdaten an OpenWeatherMap senden"
-    trigger:
-      - platform: time_pattern
+    triggers:
+      - trigger: time_pattern
         minutes: /5
-      - platform: homeassistant
+      - trigger: homeassistant
         event: start
-    action:
+    actions:
       - action: rest_command.owm_post_measurement
         data:
           owm_api_key: !secret owm_api_key

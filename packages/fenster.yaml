@@ -18,11 +18,11 @@ automation:
   # openHAB: rule "DG Bad If window open then stop heating"
   - id: fenster_heizung_dg_bad
     alias: "Fenster: DG Bad → Heizung stoppen"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id:
           - binary_sensor.PLATZHALTER_dg_bad_fenster
-    action:
+    actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:
@@ -56,11 +56,11 @@ automation:
   # openHAB: rule "DG Galerie (Dachfenster) If window open then stop heating"
   - id: fenster_heizung_dg_galerie
     alias: "Fenster: DG Galerie (Dachfenster) → Heizung stoppen"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id:
           - cover.dachfenster
-    action:
+    actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:
@@ -94,11 +94,11 @@ automation:
   # openHAB: rule "DG Gästezimmer If window open then stop heating"
   - id: fenster_heizung_dg_gz
     alias: "Fenster: DG Gästezimmer → Heizung stoppen"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id:
           - binary_sensor.dg_gastezimmer
-    action:
+    actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:
@@ -132,11 +132,11 @@ automation:
   # openHAB: rule "DG Nils If window open then stop heating"
   - id: fenster_heizung_dg_nozimmer
     alias: "Fenster: DG Nils → Heizung stoppen"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id:
           - binary_sensor.PLATZHALTER_dg_no_fenster_ost
-    action:
+    actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:
@@ -170,11 +170,11 @@ automation:
   # openHAB: rule "DG Lucie If window open then stop heating"
   - id: fenster_heizung_dg_sozimmer
     alias: "Fenster: DG Lucie → Heizung stoppen"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id:
           - binary_sensor.dg_zimmer_lucie
-    action:
+    actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:
@@ -208,11 +208,11 @@ automation:
   # openHAB: rule "DG Amélie If window open then stop heating"
   - id: fenster_heizung_dg_swzimmer
     alias: "Fenster: DG Amélie → Heizung stoppen"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id:
           - binary_sensor.dg_zimmer_amelie
-    action:
+    actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:
@@ -246,11 +246,11 @@ automation:
   # openHAB: rule "EG Flur (Haustür) If window open then stop heating"
   - id: fenster_heizung_eg_flur
     alias: "Fenster: EG Flur (Haustür) → Heizung stoppen"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id:
           - binary_sensor.haustuer
-    action:
+    actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:
@@ -284,12 +284,12 @@ automation:
   # openHAB: rule "EG Büro If window open then stop heating"
   - id: fenster_heizung_eg_buero
     alias: "Fenster: EG Büro → Heizung stoppen"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id:
           - binary_sensor.eg_burofenster_links
           - binary_sensor.eg_burofenster_rechts
-    action:
+    actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:
@@ -326,11 +326,11 @@ automation:
   # openHAB: rule "EG WC If window open then stop heating"
   - id: fenster_heizung_eg_wc
     alias: "Fenster: EG WC → Heizung stoppen"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id:
           - binary_sensor.eg_wc
-    action:
+    actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:
@@ -364,11 +364,11 @@ automation:
   # openHAB: rule "EG Bad If window open then stop heating"
   - id: fenster_heizung_eg_bad
     alias: "Fenster: EG Bad → Heizung stoppen"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id:
           - binary_sensor.eg_bad
-    action:
+    actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:
@@ -402,13 +402,13 @@ automation:
   # openHAB: rule "EG SZ If window open then stop heating"
   - id: fenster_heizung_eg_sz
     alias: "Fenster: EG SZ → Heizung stoppen"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id:
           - binary_sensor.eg_sz_fenster_links
           - binary_sensor.eg_sz_fenster_rechts
           - binary_sensor.eg_sz_tuer
-    action:
+    actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:
@@ -448,14 +448,14 @@ automation:
   # openHAB: rule "EG Küche/EZ/WZ If window open then stop heating"
   - id: fenster_heizung_eg_kueche_ez_wz
     alias: "Fenster: EG Küche/EZ/WZ → Heizung stoppen"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id:
           - binary_sensor.eg_kueche
           - binary_sensor.eg_ez_fenster
           - binary_sensor.eg_ez_tuer
           - binary_sensor.eg_wz_schiebetuer
-    action:
+    actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:
@@ -504,11 +504,11 @@ automation:
   # openHAB: rule "UG Bad If window open then stop heating"
   - id: fenster_heizung_ug_bad
     alias: "Fenster: UG Bad → Heizung stoppen"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id:
           - binary_sensor.PLATZHALTER_ug_bad_fenster
-    action:
+    actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:
@@ -542,12 +542,12 @@ automation:
   # openHAB: rule "UG SZ If window open then stop heating"
   - id: fenster_heizung_ug_sz
     alias: "Fenster: UG SZ → Heizung stoppen"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id:
           - binary_sensor.PLATZHALTER_ug_sz_fenster_links
           - binary_sensor.PLATZHALTER_ug_sz_fenster_rechts
-    action:
+    actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:
@@ -584,11 +584,11 @@ automation:
   # openHAB: rule "UG Flur (Hobbyraumtür) If window open then stop heating"
   - id: fenster_heizung_ug_flur
     alias: "Fenster: UG Flur (Hobbyraumtür) → Heizung stoppen"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id:
           - binary_sensor.PLATZHALTER_ug_haustuere
-    action:
+    actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:
@@ -622,11 +622,11 @@ automation:
   # openHAB: rule "UG Küche If window open then stop heating"
   - id: fenster_heizung_ug_kueche
     alias: "Fenster: UG Küche → Heizung stoppen"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id:
           - binary_sensor.PLATZHALTER_ug_kueche_fenster
-    action:
+    actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:
@@ -660,13 +660,13 @@ automation:
   # openHAB: rule "UG WZ If window open then stop heating"
   - id: fenster_heizung_ug_wz
     alias: "Fenster: UG WZ → Heizung stoppen"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id:
           - binary_sensor.PLATZHALTER_ug_wz_fenster_ost_links
           - binary_sensor.PLATZHALTER_ug_wz_fenster_ost_rechts
           - binary_sensor.PLATZHALTER_ug_wz_fenster_sued
-    action:
+    actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:

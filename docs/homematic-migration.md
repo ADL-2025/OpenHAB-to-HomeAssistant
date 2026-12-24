@@ -1,16 +1,16 @@
-# Homematic-Migration: openHAB → Home Assistant (CCU-Integration)
+# Homematic-Migration: openHAB → Home Assistant (CCU2)
 
 ## Grundprinzip
 
 In openHAB werden die Geräte über das `homematic`-Binding mit expliziten Things
 und Channels adressiert (`Homematic.things`, `Homematic.items` – 357 Items).
 
-In Home Assistant übernimmt die **HomeMatic-CCU-Integration** die Geräte direkt von der
-CCU (bzw. RaspberryMatic/CCU3). Es gibt **kein Things-Äquivalent und keine YAML-Definition
-der Geräte**: Nach der Einrichtung erscheinen alle Geräte automatisch als Entities.
+In Home Assistant übernimmt die **Homematic-Integration (XML-RPC)** die Geräte direkt von der
+CCU2. Es gibt **kein Things-Äquivalent und keine YAML-Definition einzelner Geräte**: Nach der
+Einrichtung erscheinen alle Geräte automatisch als Entities.
 
 Deshalb besteht die Migration hier aus:
-1. Einrichtung der Integration (siehe unten) – einmalig, im HA-UI.
+1. Einrichtung der Integration (siehe unten) – einmalig, per YAML in `configuration.yaml`.
 2. Prüfen der automatisch erzeugten Entities gegen der Tabelle unten.
 3. Räume (Areas) zuweisen und Entity-Namen vereinheitlichen (optional, empfohlen).
 4. Quer-Gruppen aus openHAB (`gBattery`, `gFire`, `gWindows` …) als Helfer nachbilden –
@@ -18,15 +18,36 @@ Deshalb besteht die Migration hier aus:
 
 ## Einrichtung der Integration
 
-1. Voraussetzung: die CCU ist erreichbar (openHAB-Bridge: `192.168.2.41`), XML-API-Addon
-   auf der CCU ist für die Integration **nicht** nötig (nur für ältere Wege).
-2. Home Assistant: *Einstellungen → Geräte & Dienste → Integration hinzufügen →
-   HomeMatic-CCU*.
-3. Host: `192.168.2.41` – Ports der CCU:
-   - `2010` – Funkgeräte (HM-RF; alle deine HM-Geräte und HmIP-SWSD)
-   - `2011` – HmIP-Funk (falls auf der CCU als eigener Dienst konfiguriert)
-   - `2000` – Wired (nicht relevant bei dir)
-4. Danach erscheinen alle 43 Things automatisch als Geräte mit Entities.
+Die offizielle **Homematic**-Integration ist **nur per YAML** konfigurierbar
+(kein UI-Setup; „Homematic IP“ ist die separate Cloud-Integration). Der Block steht in
+`configuration.yaml` – für deine **CCU2** nur das Bidcos-Interface:
+
+```yaml
+homematic:
+  interfaces:
+    bidcos:                # HM-Funk (Bidcos), Port 2001
+      host: 192.168.2.41
+      port: 2001
+      resolvenames: json
+      username: !secret homematic_user
+      password: !secret homematic_password
+```
+
+Schritte:
+1. CCU2 erreichbar machen: `192.168.2.41` (bisher „openHAB-Bridge“). Die
+   CCU3-spezifische XML-RPC-Firewall-Freigabe entfällt bei der CCU2.
+2. Optional: Zugangsdaten in `secrets.yaml` eintragen (`homematic_user`,
+   `homematic_password`, Benutzer mit Guest-Zugriff) – sie werden nur für
+   `resolvenames: json` benötigt, also zum Übernehmen der CCU-Gerätenamen.
+3. Home Assistant **neu starten** (YAML-Integrationen laden nicht per Reload).
+4. Danach erscheinen die Geräte automatisch als Devices mit Entities.
+
+Ports der CCU2: `2001` = HM-Funk/Bidcos (relevant), `2000` = Wired (nicht relevant).
+**Wichtig:** Eine CCU2 unterstützt **keine HmIP-Geräte** – deshalb gibt es bei ihr kein
+Interface für Port 2010. Die in der Gerätetabelle unten aufgeführten **HmIP-SWSD-
+Rauchmelder** können an einer CCU2 nicht betrieben werden (dafür wäre CCU3,
+RaspberryMatic oder ein HmIP Access Point nötig); diese Tabellenzeilen gegebenenfalls
+bereinigen.
 
 ## Zuordnung pro Gerät
 

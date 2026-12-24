@@ -20,5 +20,19 @@ script: !include scripts.yaml
 
 # KNX ist im Paket packages/knx.yaml definiert (Anschluss, Licht, Rollläden,
 # Kontakte, Zisterne) – hier nichts weiter nötig.
-# Homematic wird NICHT über YAML eingerichtet, sondern im UI über die
-# HomeMatic-CCU-Integration (siehe docs/homematic-migration.md).
+
+# Homematic (offizielle XML-RPC-Integration – NUR per YAML konfigurierbar,
+# keine UI-Einrichtung; „Homematic IP“ ist die separate Cloud-Variante).
+# CCU2: 192.168.2.41 (bisher „openHAB-Bridge“). Interface: bidcos = HM-Funk
+# Port 2001. Eine CCU2 unterstützt KEINE HmIP-Geräte – deshalb bewusst kein
+# hmip-Interface (Port 2010). Zugangsdaten für resolvenames: json sind
+# optional und stehen in secrets.yaml (homematic_user / homematic_password).
+# Details: docs/homematic-migration.md
+homematic:
+  interfaces:
+    bidcos:
+      host: 192.168.2.41
+      port: 2001
+      resolvenames: json
+      username: !secret homematic_user
+      password: !secret homematic_password

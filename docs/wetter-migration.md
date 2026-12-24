@@ -46,7 +46,7 @@ openHAB-Dump rotieren!), Standort 48.850337, 8.937062 (aus `Astronomy.things`).
 
 1. `secrets.yaml.example` → `secrets.yaml`, neuen OWM-Key eintragen (ist via
    `.gitignore` vom Repo ausgeschlossen).
-2. OWM- und CCU-Integration einrichten, dann alle `PLATZHALTER_`-IDs in
+2. OWM- und CCU-Integration einrichten, dann alle `platzhalter_`-IDs in
    `packages/wetter.yaml` ersetzen.
 3. Charts (`gWeatherChartTemp*`, `WeatherChartPeriod`): in HA aus dem Recorder/
    der Langzeitstatistik mit Lovelace `history-graph`/`statistics-graph` bauen –

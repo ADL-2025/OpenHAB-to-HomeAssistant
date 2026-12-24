@@ -66,5 +66,5 @@ Zugriff auf Forecast-Werte in Dashboards/Templates: `state_attr('weather.openwea
   OWM bereits (ID `5c2e8fd86c634e000131b1da`), ein Anlegen entfällt wie im
   Original.
 - **Wetterstation (Homematic)**: bleibt die Regeldatenquelle — nach dem
-  CCU-Setup die `PLATZHALTER_wetterstation_*`-IDs in `packages/wetter.yaml`
+  CCU-Setup die `platzhalter_wetterstation_*`-IDs in `packages/wetter.yaml`
   ersetzen.

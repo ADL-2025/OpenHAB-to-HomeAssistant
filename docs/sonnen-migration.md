@@ -64,7 +64,7 @@ Aktive Items in `SolarBattery.items` (alle `read`-only):
 
 | openHAB-Channel | HA-Ersatz |
 |---|---|
-| `batteryLevel` (`SB_SOC`, `BatteryLevel`) | SOC-Sensor (%) — wird `sensor.PLATZHALTER_sonnen_batterie_ladestand` |
+| `batteryLevel` (`SB_SOC`, `BatteryLevel`) | SOC-Sensor (%) — wird `sensor.platzhalter_sonnen_batterie_ladestand` |
 | `solarProduction` (`SB_PVpower`) | PV-Leistung (W) — `..._pv_produktion` |
 | `consumption` (`SB_PowerConsumption`, `Consumption`) | Hausverbrauch (W) — `..._verbrauch` |
 | `batteryCharging` (`SB_Charging`) | Ladeleistung (W) — `..._batterie_laden` |
@@ -72,7 +72,7 @@ Aktive Items in `SolarBattery.items` (alle `read`-only):
 | `gridFeedIn` (`SB_GridFeedIn`, `GridFeeding`) | Einspeisung (W) — `..._einspeisung` |
 | `gridConsumption` (`SB_GridSupply`) | Netzbezug (W) — `..._netzbezug` |
 | `flow*State` (8 `SB_Flow*`-Switches) | **entfällt** — dienten nur der Fluss-Visualisierung in der Sitemap; Ersatz in HA: Energie-Dashboard bzw. Power-Flow-Karte (z. B. Lovelace „Power Flow Card“) |
-| `batteryChargingState` / `batteryDischargingState` | aus den W-Leistungen ableitbar: `states('sensor.PLATZHALTER_sonnen_batterie_laden') | float(0) > 0` — Template-Sensor nur, falls benötigt |
+| `batteryChargingState` / `batteryDischargingState` | aus den W-Leistungen ableitbar: `states('sensor.platzhalter_sonnen_batterie_laden') | float(0) > 0` — Template-Sensor nur, falls benötigt |
 
 **Kein Item aus `SolarBattery.items` wird in Rules außerhalb von
 `SolarBattery.rules` verwendet** — die Regel-Logik (Tages-/Jahres-/Rekord-

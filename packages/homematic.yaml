@@ -28,40 +28,40 @@
 #     name: "Homematic Batterie schwach (Einzeln)"
 #     unique_id: hm_battery_low
 #     entities:
-#       - binary_sensor.PLATZHALTER_dg_bad_heizung_lowbat
-#       - binary_sensor.PLATZHALTER_dg_galerie_heizung_lowbat
+#       - binary_sensor.platzhalter_dg_bad_heizung_lowbat
+#       - binary_sensor.platzhalter_dg_galerie_heizung_lowbat
 #       # ... alle weiteren *_low_battery Entities (Tabelle in docs/homematic-migration.md)
 #
 #   - platform: group
 #     name: "Rauchmelder"
 #     unique_id: hm_smoke
 #     entities:
-#       - binary_sensor.PLATZHALTER_dg_sw_rauchmelder_smoke
-#       - binary_sensor.PLATZHALTER_ug_flur_rauchmelder_smoke
-#       - binary_sensor.PLATZHALTER_ug_sz_rauchmelder_smoke
-#       - binary_sensor.PLATZHALTER_ug_wz_rauchmelder_smoke
-#       - binary_sensor.PLATZHALTER_keller_hobby_smoke
-#       - binary_sensor.PLATZHALTER_keller_brenner_smoke
-#       - binary_sensor.PLATZHALTER_keller_rauch_smoke
+#       - binary_sensor.platzhalter_dg_sw_rauchmelder_smoke
+#       - binary_sensor.platzhalter_ug_flur_rauchmelder_smoke
+#       - binary_sensor.platzhalter_ug_sz_rauchmelder_smoke
+#       - binary_sensor.platzhalter_ug_wz_rauchmelder_smoke
+#       - binary_sensor.platzhalter_keller_hobby_smoke
+#       - binary_sensor.platzhalter_keller_brenner_smoke
+#       - binary_sensor.platzhalter_keller_rauch_smoke
 #
 #   - platform: group
 #     name: "Fensterkontakte Homematic"
 #     unique_id: hm_windows
 #     entities:
-#       - binary_sensor.PLATZHALTER_dg_no_fenster_ost
-#       - binary_sensor.PLATZHALTER_dg_bad_fenster
-#       - binary_sensor.PLATZHALTER_ug_bad_fenster
-#       - binary_sensor.PLATZHALTER_ug_sz_fenster_links
-#       - binary_sensor.PLATZHALTER_ug_sz_fenster_rechts
-#       - binary_sensor.PLATZHALTER_ug_kueche_fenster
-#       - binary_sensor.PLATZHALTER_ug_wz_fenster_ost_links
-#       - binary_sensor.PLATZHALTER_ug_wz_fenster_ost_rechts
-#       - binary_sensor.PLATZHALTER_ug_wz_fenster_sued
+#       - binary_sensor.platzhalter_dg_no_fenster_ost
+#       - binary_sensor.platzhalter_dg_bad_fenster
+#       - binary_sensor.platzhalter_ug_bad_fenster
+#       - binary_sensor.platzhalter_ug_sz_fenster_links
+#       - binary_sensor.platzhalter_ug_sz_fenster_rechts
+#       - binary_sensor.platzhalter_ug_kueche_fenster
+#       - binary_sensor.platzhalter_ug_wz_fenster_ost_links
+#       - binary_sensor.platzhalter_ug_wz_fenster_ost_rechts
+#       - binary_sensor.platzhalter_ug_wz_fenster_sued
 #
 #   - platform: group
 #     name: "Türen Homematic"
 #     unique_id: hm_doors
 #     entities:
-#       - binary_sensor.PLATZHALTER_ug_haustuere
-#       - binary_sensor.PLATZHALTER_garage_links
-#       - binary_sensor.PLATZHALTER_garage_rechts
+#       - binary_sensor.platzhalter_ug_haustuere
+#       - binary_sensor.platzhalter_garage_links
+#       - binary_sensor.platzhalter_garage_rechts

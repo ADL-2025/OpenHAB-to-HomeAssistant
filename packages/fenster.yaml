@@ -1,7 +1,7 @@
 # Fenster-Migration von openHAB (rules/Window.rules)
 #
 # ⚠️ ENTITY-IDS: Platzhalter wie beim Heizungspaket:
-#   - binary_sensor.PLATZHALTER_* = Homematic-Kontakte (IDs von der CCU-Integration)
+#   - binary_sensor.platzhalter_* = Homematic-Kontakte (IDs von der CCU-Integration)
 #   - binary_sensor.* ohne PLATZHALTER = KNX-Kontakte aus packages/knx.yaml
 #     (ID = slugifizierter Entity-Name, z. B. "EG Bürofenster links" →
 #     binary_sensor.eg_burofenster_links – nach Aktivierung des KNX-Pakets prüfen)
@@ -21,13 +21,13 @@ automation:
     triggers:
       - trigger: state
         entity_id:
-          - binary_sensor.PLATZHALTER_dg_bad_fenster
+          - binary_sensor.platzhalter_dg_bad_fenster
     actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:
               - condition: state
-                entity_id: binary_sensor.PLATZHALTER_dg_bad_fenster
+                entity_id: binary_sensor.platzhalter_dg_bad_fenster
                 state: "on"
             sequence:
               - action: climate.set_temperature
@@ -135,13 +135,13 @@ automation:
     triggers:
       - trigger: state
         entity_id:
-          - binary_sensor.PLATZHALTER_dg_no_fenster_ost
+          - binary_sensor.platzhalter_dg_no_fenster_ost
     actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:
               - condition: state
-                entity_id: binary_sensor.PLATZHALTER_dg_no_fenster_ost
+                entity_id: binary_sensor.platzhalter_dg_no_fenster_ost
                 state: "on"
             sequence:
               - action: climate.set_temperature
@@ -507,13 +507,13 @@ automation:
     triggers:
       - trigger: state
         entity_id:
-          - binary_sensor.PLATZHALTER_ug_bad_fenster
+          - binary_sensor.platzhalter_ug_bad_fenster
     actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:
               - condition: state
-                entity_id: binary_sensor.PLATZHALTER_ug_bad_fenster
+                entity_id: binary_sensor.platzhalter_ug_bad_fenster
                 state: "on"
             sequence:
               - action: climate.set_temperature
@@ -545,17 +545,17 @@ automation:
     triggers:
       - trigger: state
         entity_id:
-          - binary_sensor.PLATZHALTER_ug_sz_fenster_links
-          - binary_sensor.PLATZHALTER_ug_sz_fenster_rechts
+          - binary_sensor.platzhalter_ug_sz_fenster_links
+          - binary_sensor.platzhalter_ug_sz_fenster_rechts
     actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:
               - condition: state
-                entity_id: binary_sensor.PLATZHALTER_ug_sz_fenster_links
+                entity_id: binary_sensor.platzhalter_ug_sz_fenster_links
                 state: "on"
               - condition: state
-                entity_id: binary_sensor.PLATZHALTER_ug_sz_fenster_rechts
+                entity_id: binary_sensor.platzhalter_ug_sz_fenster_rechts
                 state: "on"
             sequence:
               - action: climate.set_temperature
@@ -587,13 +587,13 @@ automation:
     triggers:
       - trigger: state
         entity_id:
-          - binary_sensor.PLATZHALTER_ug_haustuere
+          - binary_sensor.platzhalter_ug_haustuere
     actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:
               - condition: state
-                entity_id: binary_sensor.PLATZHALTER_ug_haustuere
+                entity_id: binary_sensor.platzhalter_ug_haustuere
                 state: "on"
             sequence:
               - action: climate.set_temperature
@@ -625,13 +625,13 @@ automation:
     triggers:
       - trigger: state
         entity_id:
-          - binary_sensor.PLATZHALTER_ug_kueche_fenster
+          - binary_sensor.platzhalter_ug_kueche_fenster
     actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:
               - condition: state
-                entity_id: binary_sensor.PLATZHALTER_ug_kueche_fenster
+                entity_id: binary_sensor.platzhalter_ug_kueche_fenster
                 state: "on"
             sequence:
               - action: climate.set_temperature
@@ -663,21 +663,21 @@ automation:
     triggers:
       - trigger: state
         entity_id:
-          - binary_sensor.PLATZHALTER_ug_wz_fenster_ost_links
-          - binary_sensor.PLATZHALTER_ug_wz_fenster_ost_rechts
-          - binary_sensor.PLATZHALTER_ug_wz_fenster_sued
+          - binary_sensor.platzhalter_ug_wz_fenster_ost_links
+          - binary_sensor.platzhalter_ug_wz_fenster_ost_rechts
+          - binary_sensor.platzhalter_ug_wz_fenster_sued
     actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:
               - condition: state
-                entity_id: binary_sensor.PLATZHALTER_ug_wz_fenster_ost_links
+                entity_id: binary_sensor.platzhalter_ug_wz_fenster_ost_links
                 state: "on"
               - condition: state
-                entity_id: binary_sensor.PLATZHALTER_ug_wz_fenster_ost_rechts
+                entity_id: binary_sensor.platzhalter_ug_wz_fenster_ost_rechts
                 state: "on"
               - condition: state
-                entity_id: binary_sensor.PLATZHALTER_ug_wz_fenster_sued
+                entity_id: binary_sensor.platzhalter_ug_wz_fenster_sued
                 state: "on"
             sequence:
               - action: climate.set_temperature

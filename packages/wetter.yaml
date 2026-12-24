@@ -3,7 +3,7 @@
 #
 # Quellen in HA:
 #   - Lokale Wetterstation (Homematic HM-WDS100-C6-O-2): kommt mit der
-#     HomeMatic-CCU-Integration als Sensoren. Alle sensor.PLATZHALTER_wetterstation_*
+#     HomeMatic-CCU-Integration als Sensoren. Alle sensor.platzhalter_wetterstation_*
 #     sind Platzhalter -> nach CCU-Einrichtung ersetzen.
 #   - OpenWeatherMap (Vorhersage): offizielle OWM-Integration im UI einrichten
 #     (API-Key! -> README, Key rotieren). Liefert weather.-Entity mit
@@ -12,16 +12,16 @@
 #     48.850337, 8.937062, Höhe 400 m aus things/Astronomy.things).
 #
 # Wetterstation-Sensoren der CCU (Platzhalter-Schema):
-#   sensor.PLATZHALTER_wetterstation_temperatur        (Temperature)
-#   sensor.PLATZHALTER_wetterstation_luftfeuchte       (Humidity)
-#   sensor.PLATZHALTER_wetterstation_regenmenge        (Rain Counter, kumulativ)
-#   binary_sensor.PLATZHALTER_wetterstation_regen      (Raining)
-#   sensor.PLATZHALTER_wetterstation_windgeschwindigkeit
-#   sensor.PLATZHALTER_wetterstation_windrichtung
-#   sensor.PLATZHALTER_wetterstation_windrichtung_schwankung
-#   sensor.PLATZHALTER_wetterstation_helligkeit        (Brightness, roh)
-#   sensor.PLATZHALTER_wetterstation_sonnenscheindauer
-#   binary_sensor.PLATZHALTER_wetterstation_lowbat
+#   sensor.platzhalter_wetterstation_temperatur        (Temperature)
+#   sensor.platzhalter_wetterstation_luftfeuchte       (Humidity)
+#   sensor.platzhalter_wetterstation_regenmenge        (Rain Counter, kumulativ)
+#   binary_sensor.platzhalter_wetterstation_regen      (Raining)
+#   sensor.platzhalter_wetterstation_windgeschwindigkeit
+#   sensor.platzhalter_wetterstation_windrichtung
+#   sensor.platzhalter_wetterstation_windrichtung_schwankung
+#   sensor.platzhalter_wetterstation_helligkeit        (Brightness, roh)
+#   sensor.platzhalter_wetterstation_sonnenscheindauer
+#   binary_sensor.platzhalter_wetterstation_lowbat
 
 input_number:
   wetter_sonnenminuten_heute:
@@ -93,7 +93,7 @@ template:
         unit_of_measurement: "lx"
         device_class: illuminance
         state: >
-          {{ 10 ** ((states('sensor.PLATZHALTER_wetterstation_helligkeit') | float(0)) / 52.0) }}
+          {{ 10 ** ((states('sensor.platzhalter_wetterstation_helligkeit') | float(0)) / 52.0) }}
   # openHAB: rule "Update sun rise and sun set time" (String "HH:MM ~ HH:MM")
   - sensor:
       - name: "Sonne Auf- und Untergang"
@@ -110,12 +110,12 @@ template:
 utility_meter:
   wetter_regen_pro_stunde:
     name: "Regen pro Stunde"
-    source: sensor.PLATZHALTER_wetterstation_regenmenge
+    source: sensor.platzhalter_wetterstation_regenmenge
     cycle: hourly
   # openHAB: rules "Set WeatherRainPerYear at change" + "Reset yearly ..."
   wetter_regen_pro_jahr:
     name: "Regen pro Jahr"
-    source: sensor.PLATZHALTER_wetterstation_regenmenge
+    source: sensor.platzhalter_wetterstation_regenmenge
     cycle: yearly
 
 rest_command:
@@ -127,17 +127,17 @@ rest_command:
       Content-Type: application/json
     payload: >-
       {% set d = {'station_id': '5c2e8fd86c634e000131b1da', 'dt': (as_timestamp(now()) / 1) | int} %}
-      {% if has_value('sensor.PLATZHALTER_wetterstation_temperatur') %}
-        {% set d = dict(d, **{'temperature': states('sensor.PLATZHALTER_wetterstation_temperatur') | float}) %}
+      {% if has_value('sensor.platzhalter_wetterstation_temperatur') %}
+        {% set d = dict(d, **{'temperature': states('sensor.platzhalter_wetterstation_temperatur') | float}) %}
       {% endif %}
-      {% if has_value('sensor.PLATZHALTER_wetterstation_windgeschwindigkeit') %}
-        {% set d = dict(d, **{'wind_speed': (states('sensor.PLATZHALTER_wetterstation_windgeschwindigkeit') | float) / 3.6}) %}
+      {% if has_value('sensor.platzhalter_wetterstation_windgeschwindigkeit') %}
+        {% set d = dict(d, **{'wind_speed': (states('sensor.platzhalter_wetterstation_windgeschwindigkeit') | float) / 3.6}) %}
       {% endif %}
-      {% if has_value('sensor.PLATZHALTER_wetterstation_windrichtung') %}
-        {% set d = dict(d, **{'wind_deg': states('sensor.PLATZHALTER_wetterstation_windrichtung') | float}) %}
+      {% if has_value('sensor.platzhalter_wetterstation_windrichtung') %}
+        {% set d = dict(d, **{'wind_deg': states('sensor.platzhalter_wetterstation_windrichtung') | float}) %}
       {% endif %}
-      {% if has_value('sensor.PLATZHALTER_wetterstation_luftfeuchte') %}
-        {% set d = dict(d, **{'humidity': states('sensor.PLATZHALTER_wetterstation_luftfeuchte') | float}) %}
+      {% if has_value('sensor.platzhalter_wetterstation_luftfeuchte') %}
+        {% set d = dict(d, **{'humidity': states('sensor.platzhalter_wetterstation_luftfeuchte') | float}) %}
       {% endif %}
       {% if has_value('sensor.wetter_regen_pro_stunde') %}
         {% set d = dict(d, **{'rain_1h': states('sensor.wetter_regen_pro_stunde') | float}) %}
@@ -194,12 +194,12 @@ automation:
     actions:
       - action: input_number.set_value
         data:
-          value: "{{ states('sensor.PLATZHALTER_wetterstation_temperatur') | float(0) }}"
+          value: "{{ states('sensor.platzhalter_wetterstation_temperatur') | float(0) }}"
         target:
           entity_id: input_number.wetter_temp_min_heute
       - action: input_number.set_value
         data:
-          value: "{{ states('sensor.PLATZHALTER_wetterstation_temperatur') | float(0) }}"
+          value: "{{ states('sensor.platzhalter_wetterstation_temperatur') | float(0) }}"
         target:
           entity_id: input_number.wetter_temp_max_heute
 
@@ -208,16 +208,16 @@ automation:
     alias: "Wetter: Tages-Min/Max aktualisieren"
     triggers:
       - trigger: state
-        entity_id: sensor.PLATZHALTER_wetterstation_temperatur
+        entity_id: sensor.platzhalter_wetterstation_temperatur
     actions:
       - action: input_number.set_value
         data:
-          value: "{{ [states('input_number.wetter_temp_min_heute') | float(0), states('sensor.PLATZHALTER_wetterstation_temperatur') | float(0)] | min }}"
+          value: "{{ [states('input_number.wetter_temp_min_heute') | float(0), states('sensor.platzhalter_wetterstation_temperatur') | float(0)] | min }}"
         target:
           entity_id: input_number.wetter_temp_min_heute
       - action: input_number.set_value
         data:
-          value: "{{ [states('input_number.wetter_temp_max_heute') | float(0), states('sensor.PLATZHALTER_wetterstation_temperatur') | float(0)] | max }}"
+          value: "{{ [states('input_number.wetter_temp_max_heute') | float(0), states('sensor.platzhalter_wetterstation_temperatur') | float(0)] | max }}"
         target:
           entity_id: input_number.wetter_temp_max_heute
 
@@ -233,7 +233,7 @@ automation:
     actions:
       - action: input_number.set_value
         data:
-          value: "{{ states('sensor.PLATZHALTER_wetterstation_temperatur') | float(0) }}"
+          value: "{{ states('sensor.platzhalter_wetterstation_temperatur') | float(0) }}"
         target:
           entity_id:
             - input_number.wetter_temp_min_jahr
@@ -250,16 +250,16 @@ automation:
     alias: "Wetter: Jahres-Min/Max aktualisieren"
     triggers:
       - trigger: state
-        entity_id: sensor.PLATZHALTER_wetterstation_temperatur
+        entity_id: sensor.platzhalter_wetterstation_temperatur
     actions:
       - if:
           - condition: numeric_state
-            entity_id: sensor.PLATZHALTER_wetterstation_temperatur
+            entity_id: sensor.platzhalter_wetterstation_temperatur
             below: input_number.wetter_temp_min_jahr
         then:
           - action: input_number.set_value
             data:
-              value: "{{ states('sensor.PLATZHALTER_wetterstation_temperatur') | float(0) }}"
+              value: "{{ states('sensor.platzhalter_wetterstation_temperatur') | float(0) }}"
             target:
               entity_id: input_number.wetter_temp_min_jahr
           - action: input_datetime.set_datetime
@@ -269,12 +269,12 @@ automation:
               entity_id: input_datetime.wetter_temp_min_datum_jahr
       - if:
           - condition: numeric_state
-            entity_id: sensor.PLATZHALTER_wetterstation_temperatur
+            entity_id: sensor.platzhalter_wetterstation_temperatur
             above: input_number.wetter_temp_max_jahr
         then:
           - action: input_number.set_value
             data:
-              value: "{{ states('sensor.PLATZHALTER_wetterstation_temperatur') | float(0) }}"
+              value: "{{ states('sensor.platzhalter_wetterstation_temperatur') | float(0) }}"
             target:
               entity_id: input_number.wetter_temp_max_jahr
           - action: input_datetime.set_datetime

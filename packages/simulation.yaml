@@ -3,7 +3,7 @@
 # Anwesenheitssimulation über input_boolean.lebenssimulation (openHAB: LifeSimulation).
 # Alle Zufallszeiten wie im Original (openHAB: createTimer mit Zufallsminuten).
 #
-# ⚠️ Platzhalter: light.PLATZHALTER_* = Homematic-Aktoren (CCU-Integration);
+# ⚠️ Platzhalter: light.platzhalter_* = Homematic-Aktoren (CCU-Integration);
 #    KNX-Entity-IDs aus packages/knx.yaml (slugifizierte Namen).
 #
 # Rolladen-Positionen: openHAB-Skala 100 % = zu, HA 100 % = offen ->
@@ -51,14 +51,14 @@ group:
       - light.haustuer
       - light.balkon
       - light.nord
-      - light.PLATZHALTER_garage_light
-      - light.PLATZHALTER_garage_advent_light
+      - light.platzhalter_garage_light
+      - light.platzhalter_garage_advent_light
   # openHAB: gSockets
   alle_steckdosen:
     name: "Alle Steckdosen"
     entities:
-      - switch.PLATZHALTER_funk_steckdose_1
-      - switch.PLATZHALTER_funk_steckdose_2
+      - switch.platzhalter_funk_steckdose_1
+      - switch.platzhalter_funk_steckdose_2
       - switch.wz_steckdosen_nord
       - switch.wz_steckdosen_sud
       - switch.dunstabzughaube

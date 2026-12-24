@@ -67,7 +67,7 @@ Oder als Alias/Script auf dem Mac, dann ist der Zyklus:
 1. `git pull` (lokale Kopie aktuell halten)
 2. In VS Code die Packages bearbeiten – die Config-Helper-Extension
    vervollständigt Entities **gegen die echte Instanz** (praktisch beim
-   Ersetzen der `PLATZHALTER_`-IDs nach dem CCU-Setup)
+   Ersetzen der `platzhalter_`-IDs nach dem CCU-Setup)
 3. YAML lokal validieren (Extension: „Home Assistant: Validate All YAML")
 4. `git commit && git push`
 5. Sync in HA (Variante A automatisch / Variante B kopieren)
@@ -82,6 +82,6 @@ Oder als Alias/Script auf dem Mac, dann ist der Zyklus:
 - Zwei Orte, eine Wahrheit: Wenn HA und Repo auseinanderlaufen (direkt in HA
   geänderte Dateien), beim nächsten Pull-Konflikt das Repo als Wahrheit
   nehmen und die Änderung dort nachziehen.
-- Nach Umbenennen von Entities (z. B. `PLATZHALTER_`-Ersetzung): alte
+- Nach Umbenennen von Entities (z. B. `platzhalter_`-Ersetzung): alte
   Entity-IDs können als „nicht mehr verfügbare Objekte" in HA übrig bleiben –
   dort bereinigen, sonst meldet die Config-Helper-Extension veraltete IDs.

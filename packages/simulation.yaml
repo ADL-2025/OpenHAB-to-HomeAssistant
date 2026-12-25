@@ -53,7 +53,7 @@ group:
       - light.nord
       - light.platzhalter_garage_light
       - light.platzhalter_garage_advent_light
-  # openHAB: gSockets
+  # openHAB: gSockets (Dunstabzughaube bewusst ausgenommen)
   alle_steckdosen:
     name: "Alle Steckdosen"
     entities:
@@ -61,7 +61,6 @@ group:
       - switch.platzhalter_funk_steckdose_2
       - switch.wz_steckdosen_nord
       - switch.wz_steckdosen_sud
-      - switch.dunstabzughaube
       - switch.galerie_steckdosen
       - switch.nils_steckdosen
       - switch.gaste_steckdosen

@@ -49,7 +49,7 @@ Schwelle: `HellDunkelThresshold = 50` (Wetterstations-Rohwert
 
 ## PLATZHALTER-Entities (nach CCU-Setup ersetzen)
 
-- `binary_sensor.platzhalter_ug_flur_tur` — HM-Sec-SCo `LEQ1175183`
+- `binary_sensor.platzhalter_ug_hausture` — HM-Sec-SCo `LEQ1175183`
   („UG Flur Tür“, Original-Item `Door_UG_Flur_State`)
 - `light.platzhalter_garage_advent_light` — HM-LC-Sw4-DR `OEQ0089821`, Kanal 4
   (`GarageAdventLight`)

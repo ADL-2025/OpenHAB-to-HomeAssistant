@@ -34,8 +34,8 @@ group:
       - light.eg_kuche_theke
       - light.eg_kuche_decke
       - light.eg_ez_tisch
-      - light.eg_wz_decke
-      - light.eg_wz_decke
+      - light.eg_wz_decke_1
+      - light.eg_wz_decke_2
       - light.eg_flur_decke
       - light.treppe_in_den_keller
       - light.garage
@@ -132,7 +132,6 @@ group:
       - climate.heizung_ug_wz_s
       - binary_sensor.platzhalter_dg_bad_fenster
       - binary_sensor.platzhalter_dg_no_fenster_ost
-      - binary_sensor.platzhalter_ug_flur_tur
       - binary_sensor.platzhalter_ug_hausture
       - binary_sensor.platzhalter_ug_bad_fenster
       - binary_sensor.platzhalter_ug_sz_fenster_links
@@ -168,7 +167,7 @@ group:
       - light.platzhalter_garage_advent_light
   beleuchtung:
     name: "Beleuchtung"
-    # nur Lampen - Steckdosen/Szenen-Schalter sind switch-Domain, Master-Adressen (Alle Lampen) ausgenommen
+    # nur einzelne Lampen; Master-Adressen bleiben in group.alle_lichter
     entities:
       - light.dg_bad_decke
       - light.dg_bad_wand
@@ -190,8 +189,8 @@ group:
       - light.eg_kuche_theke
       - light.eg_kuche_decke
       - light.eg_ez_tisch
-      - light.eg_wz_decke
-      - light.eg_wz_decke
+      - light.eg_wz_decke_1
+      - light.eg_wz_decke_2
       - light.eg_flur_decke
       - light.treppe_in_den_keller
       - light.garage
@@ -237,6 +236,12 @@ group:
       - cover.wz_markise
       - cover.rollladen_dachfenster
       - cover.dachfenster
+  raumklima:
+    name: "Raumklima"
+    # Fenster/Türen und Thermostate als separate Untergruppen
+    entities:
+      - group.fenster
+      - group.heizung
   fenster:
     name: "Fenster & Türen"
     # alle KNX- und Homematic-Kontakte (ohne 'Haustür abgeschlossen')
@@ -259,7 +264,6 @@ group:
       - binary_sensor.kellerfenster_rechts
       - binary_sensor.platzhalter_dg_bad_fenster
       - binary_sensor.platzhalter_dg_no_fenster_ost
-      - binary_sensor.platzhalter_ug_flur_tur
       - binary_sensor.platzhalter_ug_hausture
       - binary_sensor.platzhalter_ug_bad_fenster
       - binary_sensor.platzhalter_ug_sz_fenster_links

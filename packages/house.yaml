@@ -222,7 +222,7 @@ automation:
     alias: "House: Licht an bei Haustür UG (wenn dunkel)"
     triggers:
       - trigger: state
-        entity_id: binary_sensor.platzhalter_ug_flur_tur
+        entity_id: binary_sensor.platzhalter_ug_hausture
         to: "on"
     conditions:
       - condition: state

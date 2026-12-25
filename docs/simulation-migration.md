@@ -39,7 +39,7 @@ richtig stehen (einmalig prüfen, siehe README Inbetriebnahme Punkt 4).
 ## Neue Gruppen (Ersetzungen für gLights/gSockets/gShutters)
 
 `group.alle_lichter` (33 Entities: alle KNX-Lichter + 2 Homematic-Garagelampen
-als Platzhalter), `group.alle_steckdosen` (2 Homematic + 9 KNX),
+als Platzhalter), `group.alle_steckdosen` (2 Homematic + 8 KNX; Dunstabzughaube ausgenommen),
 `group.alle_rolllaeden` (17 KNX-Cover). Damit funktionieren auch spätere
 Alles-aus-Automationen wie in openHAB.
 

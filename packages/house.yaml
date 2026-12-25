@@ -240,10 +240,13 @@ automation:
       - trigger: homeassistant
         event: start
     actions:
+      # Delay, damit SMTP/Netzwerk beim Start bereit sind (openHAB hatte
+      # dasselbe Timing-Problem; hier absichtlich gehärtet)
+      - delay: "00:00:30"
       - action: notify.einbruch
         data:
           title: "!!! Home Assistant system started !!!"
-          message: ""
+          message: "Home Assistant gestartet um {{ now().strftime('%d.%m.%Y %H:%M:%S') }} Uhr"
 
   # openHAB: rule "Update moon rise and moon set time" -> siehe
   # docs/house-migration.md: die HA-"moon"-Integration liefert KEINE

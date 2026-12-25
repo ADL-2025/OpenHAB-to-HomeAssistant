@@ -1,0 +1,296 @@
+# Übersichts-Gruppen für Dashboards (Anfrage: alle KNX / alle Homematic,
+# Beleuchtung nur Lampen, Steckdosen getrennt, Raumklima -> Fenster + Heizung).
+#
+# Die simulation.yaml-Gruppen (alle_lichter/alle_steckdosen/alle_rolllaeden,
+# 1:1 zu openHAB gLights/gSockets/gShutters) bleiben von Automations genutzt;
+# beleuchtung/steckdosen/rolllaeden hier sind die aufgeräumten Dashboard-Gruppen.
+#
+# platzhalter_-Entities sind Homematic - nach CCU-Integration die IDs ersetzen.
+
+group:
+  alle_knx:
+    name: "Alle KNX Geräte"
+    # alle 94 KNX-Entities aus knx.yaml
+    entities:
+      - light.dg_alle_lampen
+      - light.dg_bad_decke
+      - light.dg_bad_wand
+      - light.dg_nils_decke
+      - light.dg_gaste_decke
+      - light.dg_lucie_decke
+      - light.dg_amelie_decke
+      - light.dg_galerie_decke
+      - light.dg_galerie_wand
+      - light.treppe_ins_dach
+      - light.alle_lampen
+      - light.eg_buro_decke_1
+      - light.eg_buro_decke_2
+      - light.eg_wc_wand
+      - light.eg_bad_decke
+      - light.eg_bad_wand
+      - light.eg_sz_decke
+      - light.eg_sz_wand
+      - light.eg_sz_schrank
+      - light.eg_kuche_theke
+      - light.eg_kuche_decke
+      - light.eg_ez_tisch
+      - light.eg_wz_decke
+      - light.eg_wz_decke
+      - light.eg_flur_decke
+      - light.treppe_in_den_keller
+      - light.garage
+      - light.terrasse
+      - light.haustur
+      - light.balkon
+      - light.nord
+      - switch.wz_steckdosen_nord
+      - switch.wz_steckdosen_sud
+      - switch.dunstabzughaube
+      - switch.buro_steckdosen
+      - switch.galerie_steckdosen
+      - switch.nils_steckdosen
+      - switch.gaste_steckdosen
+      - switch.lucie_steckdosen
+      - switch.amelie_steckdosen
+      - switch.steckdose_terrasse
+      - switch.terrassenlicht_aus
+      - switch.terrassenlicht_ein
+      - switch.hausturschloss_offnen
+      - switch.zisterne_error
+      - cover.alle_rollladen
+      - cover.rollladen_buro
+      - cover.rollladen_wc
+      - cover.rollladen_bad
+      - cover.rollladen_sz_fenster
+      - cover.rollladen_sz_tur
+      - cover.rollladen_kuche
+      - cover.rollladen_ez_ost
+      - cover.rollladen_ez_sud
+      - cover.rollladen_ez_tur
+      - cover.ez_markise
+      - cover.rollladen_wz_tur
+      - cover.rollladen_wz_sud
+      - cover.rollladen_wz_west
+      - cover.wz_markise
+      - cover.rollladen_dachfenster
+      - cover.dachfenster
+      - binary_sensor.dunkel_hell
+      - binary_sensor.terrasse_return
+      - binary_sensor.garage_return
+      - binary_sensor.haustur_return
+      - binary_sensor.balkon_return
+      - binary_sensor.garage_helligkeitssensor
+      - binary_sensor.terrasse_helligkeitssensor
+      - binary_sensor.haustur_helligkeitssensor
+      - binary_sensor.balkon_helligkeitssensor
+      - binary_sensor.haustur
+      - binary_sensor.haustur_abgeschlossen
+      - binary_sensor.eg_burofenster_links
+      - binary_sensor.eg_burofenster_rechts
+      - binary_sensor.eg_wc
+      - binary_sensor.eg_bad
+      - binary_sensor.eg_sz_fenster_links
+      - binary_sensor.eg_sz_fenster_rechts
+      - binary_sensor.eg_sz_tur
+      - binary_sensor.eg_kuche
+      - binary_sensor.eg_ez_fenster
+      - binary_sensor.eg_ez_tur
+      - binary_sensor.eg_wz_schiebetur
+      - binary_sensor.dg_bad
+      - binary_sensor.dg_zimmer_nils
+      - binary_sensor.dg_gastezimmer
+      - binary_sensor.dg_zimmer_lucie
+      - binary_sensor.dg_zimmer_amelie
+      - binary_sensor.hobbyraumtur
+      - binary_sensor.kellertur
+      - binary_sensor.kellerfenster_links
+      - binary_sensor.kellerfenster_rechts
+      - sensor.zisterne_niveau
+  alle_homematic:
+    name: "Alle Homematic Geräte"
+    # Heizung, Kontakte, Rauchmelder, Wetterstation, Schalter, Lichter (Platzhalter)
+    entities:
+      - climate.heizung_dg_bad
+      - climate.heizung_dg_galerie
+      - climate.heizung_dg_nozimmer
+      - climate.heizung_dg_gz
+      - climate.heizung_dg_sozimmer
+      - climate.heizung_dg_swzimmer
+      - climate.heizung_eg_flur
+      - climate.heizung_eg_buero
+      - climate.heizung_eg_wc
+      - climate.heizung_eg_bad
+      - climate.heizung_eg_sz
+      - climate.heizung_eg_ez_o
+      - climate.heizung_eg_ez_s
+      - climate.heizung_eg_wz
+      - climate.heizung_ug_bad
+      - climate.heizung_ug_sz
+      - climate.heizung_ug_flur
+      - climate.heizung_ug_kueche
+      - climate.heizung_ug_wz_o
+      - climate.heizung_ug_wz_s
+      - binary_sensor.platzhalter_dg_bad_fenster
+      - binary_sensor.platzhalter_dg_no_fenster_ost
+      - binary_sensor.platzhalter_ug_flur_tur
+      - binary_sensor.platzhalter_ug_hausture
+      - binary_sensor.platzhalter_ug_bad_fenster
+      - binary_sensor.platzhalter_ug_sz_fenster_links
+      - binary_sensor.platzhalter_ug_sz_fenster_rechts
+      - binary_sensor.platzhalter_ug_kueche_fenster
+      - binary_sensor.platzhalter_ug_wz_fenster_ost_links
+      - binary_sensor.platzhalter_ug_wz_fenster_ost_rechts
+      - binary_sensor.platzhalter_ug_wz_fenster_sued
+      - binary_sensor.platzhalter_garage_links
+      - binary_sensor.platzhalter_garage_rechts
+      - binary_sensor.platzhalter_dg_sw_rauchmelder_smoke
+      - binary_sensor.platzhalter_ug_flur_rauchmelder_smoke
+      - binary_sensor.platzhalter_ug_sz_rauchmelder_smoke
+      - binary_sensor.platzhalter_ug_wz_rauchmelder_smoke
+      - binary_sensor.platzhalter_keller_hobby_smoke
+      - binary_sensor.platzhalter_keller_brenner_smoke
+      - binary_sensor.platzhalter_keller_rauch_smoke
+      - sensor.platzhalter_wetterstation_temperatur
+      - sensor.platzhalter_wetterstation_luftfeuchte
+      - sensor.platzhalter_wetterstation_regenmenge
+      - binary_sensor.platzhalter_wetterstation_regen
+      - sensor.platzhalter_wetterstation_windgeschwindigkeit
+      - sensor.platzhalter_wetterstation_windrichtung
+      - sensor.platzhalter_wetterstation_windrichtung_schwankung
+      - sensor.platzhalter_wetterstation_helligkeit
+      - sensor.platzhalter_wetterstation_sonnenscheindauer
+      - binary_sensor.platzhalter_wetterstation_lowbat
+      - switch.platzhalter_funk_steckdose_1
+      - switch.platzhalter_funk_steckdose_2
+      - switch.platzhalter_garage_schalter_kanal1
+      - switch.platzhalter_garage_schalter_kanal2
+      - light.platzhalter_garage_light
+      - light.platzhalter_garage_advent_light
+  beleuchtung:
+    name: "Beleuchtung"
+    # nur Lampen - Steckdosen/Szenen-Schalter sind switch-Domain, Master-Adressen (Alle Lampen) ausgenommen
+    entities:
+      - light.dg_bad_decke
+      - light.dg_bad_wand
+      - light.dg_nils_decke
+      - light.dg_gaste_decke
+      - light.dg_lucie_decke
+      - light.dg_amelie_decke
+      - light.dg_galerie_decke
+      - light.dg_galerie_wand
+      - light.treppe_ins_dach
+      - light.eg_buro_decke_1
+      - light.eg_buro_decke_2
+      - light.eg_wc_wand
+      - light.eg_bad_decke
+      - light.eg_bad_wand
+      - light.eg_sz_decke
+      - light.eg_sz_wand
+      - light.eg_sz_schrank
+      - light.eg_kuche_theke
+      - light.eg_kuche_decke
+      - light.eg_ez_tisch
+      - light.eg_wz_decke
+      - light.eg_wz_decke
+      - light.eg_flur_decke
+      - light.treppe_in_den_keller
+      - light.garage
+      - light.terrasse
+      - light.haustur
+      - light.balkon
+      - light.nord
+      - light.platzhalter_garage_light
+      - light.platzhalter_garage_advent_light
+  steckdosen:
+    name: "Steckdosen"
+    # KNX-Steckdosen + Homematic Funk-Steckdosen
+    entities:
+      - switch.lucie_steckdosen
+      - switch.buro_steckdosen
+      - switch.dunstabzughaube
+      - switch.galerie_steckdosen
+      - switch.wz_steckdosen_nord
+      - switch.steckdose_terrasse
+      - switch.wz_steckdosen_sud
+      - switch.nils_steckdosen
+      - switch.gaste_steckdosen
+      - switch.amelie_steckdosen
+      - switch.platzhalter_funk_steckdose_1
+      - switch.platzhalter_funk_steckdose_2
+  rolllaeden:
+    name: "Rollläden & Markisen"
+    # Master-Adresse 'Alle Rollläden' ausgenommen
+    entities:
+      - cover.rollladen_buro
+      - cover.rollladen_wc
+      - cover.rollladen_bad
+      - cover.rollladen_sz_fenster
+      - cover.rollladen_sz_tur
+      - cover.rollladen_kuche
+      - cover.rollladen_ez_ost
+      - cover.rollladen_ez_sud
+      - cover.rollladen_ez_tur
+      - cover.ez_markise
+      - cover.rollladen_wz_tur
+      - cover.rollladen_wz_sud
+      - cover.rollladen_wz_west
+      - cover.wz_markise
+      - cover.rollladen_dachfenster
+      - cover.dachfenster
+  fenster:
+    name: "Fenster & Türen"
+    # alle KNX- und Homematic-Kontakte (ohne 'Haustür abgeschlossen')
+    entities:
+      - binary_sensor.haustur
+      - binary_sensor.eg_burofenster_links
+      - binary_sensor.eg_burofenster_rechts
+      - binary_sensor.eg_wc
+      - binary_sensor.eg_bad
+      - binary_sensor.eg_sz_fenster_links
+      - binary_sensor.eg_sz_fenster_rechts
+      - binary_sensor.eg_sz_tur
+      - binary_sensor.eg_kuche
+      - binary_sensor.eg_ez_fenster
+      - binary_sensor.eg_ez_tur
+      - binary_sensor.eg_wz_schiebetur
+      - binary_sensor.hobbyraumtur
+      - binary_sensor.kellertur
+      - binary_sensor.kellerfenster_links
+      - binary_sensor.kellerfenster_rechts
+      - binary_sensor.platzhalter_dg_bad_fenster
+      - binary_sensor.platzhalter_dg_no_fenster_ost
+      - binary_sensor.platzhalter_ug_flur_tur
+      - binary_sensor.platzhalter_ug_hausture
+      - binary_sensor.platzhalter_ug_bad_fenster
+      - binary_sensor.platzhalter_ug_sz_fenster_links
+      - binary_sensor.platzhalter_ug_sz_fenster_rechts
+      - binary_sensor.platzhalter_ug_kueche_fenster
+      - binary_sensor.platzhalter_ug_wz_fenster_ost_links
+      - binary_sensor.platzhalter_ug_wz_fenster_ost_rechts
+      - binary_sensor.platzhalter_ug_wz_fenster_sued
+      - binary_sensor.platzhalter_garage_links
+      - binary_sensor.platzhalter_garage_rechts
+  heizung:
+    name: "Heizung"
+    # 20 HM-CC-RT-DN Thermostate
+    entities:
+      - climate.heizung_dg_bad
+      - climate.heizung_dg_galerie
+      - climate.heizung_dg_nozimmer
+      - climate.heizung_dg_gz
+      - climate.heizung_dg_sozimmer
+      - climate.heizung_dg_swzimmer
+      - climate.heizung_eg_flur
+      - climate.heizung_eg_buero
+      - climate.heizung_eg_wc
+      - climate.heizung_eg_bad
+      - climate.heizung_eg_sz
+      - climate.heizung_eg_ez_o
+      - climate.heizung_eg_ez_s
+      - climate.heizung_eg_wz
+      - climate.heizung_ug_bad
+      - climate.heizung_ug_sz
+      - climate.heizung_ug_flur
+      - climate.heizung_ug_kueche
+      - climate.heizung_ug_wz_o
+      - climate.heizung_ug_wz_s

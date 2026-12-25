@@ -2,7 +2,7 @@
 #
 # ⚠️ ENTITY-IDS: Platzhalter wie beim Heizungspaket:
 #   - binary_sensor.platzhalter_* = Homematic-Kontakte (IDs von der CCU-Integration)
-#   - binary_sensor.* ohne PLATZHALTER = KNX-Kontakte aus packages/knx.yaml
+#   - binary_sensor.* ohne platzhalter_ = KNX-Kontakte aus packages/knx.yaml
 #     (ID = slugifizierter Entity-Name, z. B. "EG Bürofenster links" →
 #     binary_sensor.eg_burofenster_links – nach Aktivierung des KNX-Pakets prüfen)
 #   - cover.dachfenster = KNX-Dachfenster aus packages/knx.yaml
@@ -407,7 +407,7 @@ automation:
         entity_id:
           - binary_sensor.eg_sz_fenster_links
           - binary_sensor.eg_sz_fenster_rechts
-          - binary_sensor.eg_sz_tuer
+          - binary_sensor.eg_sz_tur
     actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
@@ -419,7 +419,7 @@ automation:
                 entity_id: binary_sensor.eg_sz_fenster_rechts
                 state: "on"
               - condition: state
-                entity_id: binary_sensor.eg_sz_tuer
+                entity_id: binary_sensor.eg_sz_tur
                 state: "on"
             sequence:
               - action: climate.set_temperature
@@ -453,8 +453,8 @@ automation:
         entity_id:
           - binary_sensor.eg_kueche
           - binary_sensor.eg_ez_fenster
-          - binary_sensor.eg_ez_tuer
-          - binary_sensor.eg_wz_schiebetuer
+          - binary_sensor.eg_ez_tur
+          - binary_sensor.eg_wz_schiebetur
     actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
@@ -466,10 +466,10 @@ automation:
                 entity_id: binary_sensor.eg_ez_fenster
                 state: "on"
               - condition: state
-                entity_id: binary_sensor.eg_ez_tuer
+                entity_id: binary_sensor.eg_ez_tur
                 state: "on"
               - condition: state
-                entity_id: binary_sensor.eg_wz_schiebetuer
+                entity_id: binary_sensor.eg_wz_schiebetur
                 state: "on"
             sequence:
               - action: climate.set_temperature
@@ -587,13 +587,13 @@ automation:
     triggers:
       - trigger: state
         entity_id:
-          - binary_sensor.platzhalter_ug_haustuere
+          - binary_sensor.platzhalter_ug_hausture
     actions:
       - choose:
           # offen → Auto aus, manuell 4,5 °C
           - conditions:
               - condition: state
-                entity_id: binary_sensor.platzhalter_ug_haustuere
+                entity_id: binary_sensor.platzhalter_ug_hausture
                 state: "on"
             sequence:
               - action: climate.set_temperature

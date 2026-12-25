@@ -110,10 +110,10 @@ automation:
         entity_id: binary_sensor.eg_ez_fenster
         to: "on"
       - trigger: state
-        entity_id: binary_sensor.eg_ez_tuer
+        entity_id: binary_sensor.eg_ez_tur
         to: "on"
       - trigger: state
-        entity_id: binary_sensor.eg_wz_schiebetuer
+        entity_id: binary_sensor.eg_wz_schiebetur
         to: "on"
     actions:
       - action: switch.turn_on
@@ -222,7 +222,7 @@ automation:
     alias: "House: Licht an bei Haustür UG (wenn dunkel)"
     triggers:
       - trigger: state
-        entity_id: binary_sensor.platzhalter_ug_flur_tuer
+        entity_id: binary_sensor.platzhalter_ug_flur_tur
         to: "on"
     conditions:
       - condition: state

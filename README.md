@@ -20,6 +20,7 @@ Dokument, damit nachvollziehbar ist, was wie umgesetzt wurde.
 | Automations: Zisterne | ✅ migriert | `packages/zisterne.yaml` + `docs/zisterne-alarm-migration.md` – 3 Template-Sensoren (Prozent mit ±0,02-Ausreißerbegrenzung, Füllhöhe, Volumen), Kalibrierung als Input-Numbers; **Bugfix**: RawMax-Item statt fixer Variable |
 | Automations: Alarm | ✅ migriert | `packages/einbruch.yaml` + `docs/zisterne-alarm-migration.md` – 3 Automations 1:1, Kontakt-Gruppe (16), SMTP-Benachrichtigung via `notify.einbruch` (`!secret smtp_password`) |
 | Automations: House | ✅ migriert | `packages/house.yaml` + `docs/house-migration.md` – DarkBright als input_boolean, Dunstabzugshaube-Watchdog, Adventslicht, Garage-Impulse, Start-Mail; 2 Rules bereits in Beschattung, 1 Rule im Original deaktiviert, Mond-Auf/Untergang offen |
+| Gruppen (Übersicht) | ✅ migriert | `packages/gruppen.yaml` – Alle KNX (94) / Alle Homematic (56), Beleuchtung (nur Lampen), Steckdosen, Rollläden & Markisen, Fenster & Türen, Heizung |
 | Wetter (OpenWeatherMap) | ✅ dokumentiert | `docs/owm-migration.md` – UI-Integration (kein YAML): Key rotieren, Standort 48.850337/8.937062, Modus Daily; die 14 OWM-Items werden nur angezeigt, keine Rule nutzt sie |
 | sonnen-Batterie | ✅ umgesetzt | `packages/sonnen.yaml` – 7 Sensoren über lokale REST-API v2 (`http://192.168.2.69/api/v2/status`), IDs endgültig; `solarbatterie.yaml` verweist direkt darauf. Alternative UI-Integration + Token-Hinweis: `docs/sonnen-migration.md` (Pfad A/B) |
 | Astro/Sonne | ⬜ offen | HA-`sun`-Integration (+ `ephemeris` für Tageszeiten) |
@@ -60,6 +61,15 @@ docs/
 
 ## Bemerkungen
 
+- **KNX-Domains korrigiert** (Übersichts-Gruppen): Die Steckdosen/Szenen-
+  Schalter (Plug\_*, Terrassenlicht ein/aus, Haustürschloss, Zisterne Error)
+  standen fälschlich im `light`-Domain und landeten damit unter Beleuchtung;
+  sie sind jetzt korrekt `switch.*`. Damit stimmen auch die bestehenden
+  `switch.`-Referenzen in `simulation.yaml` und `house.yaml` wieder.
+- **Entity-Slugs vereinheitlicht**: HA erzeugt aus „ü" ein `u` (nicht
+  `ue`/`ae`); fälschliche IDs (`…tuer`, `alle_rolllaeden`) wurden auf
+  `…tur`, `alle_rollladen` korrigiert (Fenster/Einbruch/House/Simulation +
+  zugehörige Docs).
 - openHAB-GA-Semantik: `<GA` = lesbar (Status-Anfangsabfrage), `GA1+GA2` =
   erste GA schalten, weitere nur zuhören. In HA umgesetzt als `address` +
   `state_address`-Liste.

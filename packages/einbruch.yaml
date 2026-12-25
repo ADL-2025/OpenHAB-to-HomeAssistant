@@ -27,15 +27,15 @@ group:
       - binary_sensor.eg_bad
       - binary_sensor.eg_sz_fenster_links
       - binary_sensor.eg_sz_fenster_rechts
-      - binary_sensor.eg_sz_tuer
+      - binary_sensor.eg_sz_tur
       - binary_sensor.eg_kueche
       - binary_sensor.eg_ez_fenster
-      - binary_sensor.eg_ez_tuer
-      - binary_sensor.eg_wz_schiebetuer
+      - binary_sensor.eg_ez_tur
+      - binary_sensor.eg_wz_schiebetur
       - binary_sensor.kellerfenster_links
       - binary_sensor.kellerfenster_rechts
-      - binary_sensor.hobbyraumtuer
-      - binary_sensor.kellertuer
+      - binary_sensor.hobbyraumtur
+      - binary_sensor.kellertur
 
 notify:
   - platform: smtp

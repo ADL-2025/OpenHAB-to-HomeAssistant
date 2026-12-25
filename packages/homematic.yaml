@@ -62,6 +62,6 @@
 #     name: "Türen Homematic"
 #     unique_id: hm_doors
 #     entities:
-#       - binary_sensor.platzhalter_ug_haustuere
+#       - binary_sensor.platzhalter_ug_hausture
 #       - binary_sensor.platzhalter_garage_links
 #       - binary_sensor.platzhalter_garage_rechts

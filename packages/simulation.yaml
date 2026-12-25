@@ -72,7 +72,7 @@ group:
   alle_rolllaeden:
     name: "Alle Rollläden"
     entities:
-      - cover.alle_rolllaeden
+      - cover.alle_rollladen
       - cover.rollladen_buro
       - cover.rollladen_wc
       - cover.rollladen_bad
